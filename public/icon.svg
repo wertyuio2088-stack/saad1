@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="96" fill="#FFFFFF" />
+  <rect x="16" y="16" width="480" height="480" rx="84" stroke="#E2E8F0" stroke-width="8" />
+  <path d="M256 64C256 64 148 206 148 292C148 351.6 196.4 400 256 400C315.6 400 364 351.6 364 292C364 206 256 64 256 64Z" fill="#1E3A8A" />
+  <path d="M120 330C90 290 88 232 104 196C136 226 154 274 148 330H120Z" fill="#15803D" />
+  <path d="M392 330C422 290 424 232 408 196C376 226 358 274 364 330H392Z" fill="#15803D" />
+  <text x="256" y="308" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-weight="800" font-size="92" letter-spacing="4">JHC</text>
+  <rect x="136" y="424" width="240" height="24" rx="12" fill="#1E3A8A" />
+</svg>

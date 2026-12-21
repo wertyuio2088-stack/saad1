@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: janat-alhareth-studio
+    env: node
+    plan: free
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npx tsx server.ts
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # كلمة مرور الدخول للموقع (مهم جداً إذا الموقع على الإنترنت). تحددها بنفسك من لوحة Render.
+      - key: APP_PASSWORD
+        sync: false
+      - key: APP_USER
+        value: admin
+      # مفاتيح اختيارية (كلها مجانية). اتركها فارغة وتشتغل عبر المزودين بدون مفتاح.
+      - key: GOOGLE_AI_STUDIO_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: SAMBANOVA_API_KEY
+        sync: false
