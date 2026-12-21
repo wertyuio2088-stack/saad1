@@ -61,6 +61,7 @@ export const DesktopEditionCard: React.FC<DesktopEditionCardProps> = ({
     { key: 'install-bat', label: 'install.bat', url: '/api/windows/script/install-bat', file: 'install.bat', icon: Download, cls: 'bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700' },
     { key: 'start-bat-file', label: 'start.bat', url: '/api/windows/script/start-bat', file: 'start-janat-alhareth.bat', icon: Play, cls: 'bg-emerald-700 hover:bg-emerald-600 text-white' },
     { key: 'stop-bat', label: 'STOP.bat', url: '/api/windows/script/stop-bat', file: 'STOP.bat', icon: Square, cls: 'bg-rose-800 hover:bg-rose-700 text-white' },
+    { key: 'restart-bat', label: 'RESTART.bat', url: '/api/windows/script/restart-bat', file: 'RESTART.bat', icon: RefreshCw, cls: 'bg-cyan-700 hover:bg-cyan-600 text-white' },
     { key: 'update-bat', label: 'UPDATE.bat', url: '/api/windows/script/update-bat', file: 'UPDATE.bat', icon: RefreshCw, cls: 'bg-indigo-700 hover:bg-indigo-600 text-white' },
     { key: 'diagnostics-bat', label: 'diagnostics.bat', url: '/api/windows/script/diagnostics-bat', file: 'diagnostics.bat', icon: Stethoscope, cls: 'bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700' },
     { key: 'repair-bat', label: 'repair.bat', url: '/api/windows/script/repair-bat', file: 'repair.bat', icon: Wrench, cls: 'bg-amber-700 hover:bg-amber-600 text-white' },

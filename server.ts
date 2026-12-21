@@ -5230,6 +5230,7 @@ initFilters(); renderCatalog(); calcAll();
       'diagnostics-bat': 'diagnostics.bat',
       'repair-bat': 'repair.bat',
       'stop-bat': 'STOP.bat',
+      'restart-bat': 'RESTART.bat',
       'update-bat': 'UPDATE.bat',
       'build-bat': 'BUILD.bat',
       'build-guide': 'BUILD_WINDOWS_AR.md',
@@ -5300,10 +5301,34 @@ initFilters(); renderCatalog(); calcAll();
   const distPath = path.resolve(__dirname, 'dist');
   if (process.env.NODE_ENV !== 'production' || !fs.existsSync(path.join(distPath, 'index.html'))) {
     const { createServer: createViteServer } = await import('vite');
+    const enableHmr = process.env.ENABLE_HMR === 'true' && process.env.DISABLE_HMR !== 'true';
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: enableHmr,
+        ws: enableHmr ? undefined : false,
+      },
       appType: 'spa',
     });
+    if (!enableHmr) {
+      // Prevent @vite/client from opening a failing HMR WebSocket to unexposed port 24678
+      // while preserving updateStyle, removeStyle, injectQuery, createHotContext, and ErrorOverlay.
+      app.get('/@vite/client', async (_req, res, next) => {
+        try {
+          const mod = await vite.transformRequest('/@vite/client');
+          if (!mod?.code) return next();
+          const patched = mod.code.replace(
+            'transport.connect(createHMRHandler(handleMessage));',
+            '/* HMR WebSocket disabled in non-HMR runtime */',
+          );
+          res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store');
+          res.send(patched);
+        } catch {
+          next();
+        }
+      });
+    }
     app.use(vite.middlewares);
   } else {
     app.use(express.static(distPath));
