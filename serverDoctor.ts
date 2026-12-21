@@ -268,18 +268,13 @@ export async function runDiagnostics(customAi?: Partial<CustomAiConfig>, hasSoci
     }
   }
 
-  // 7) الأمان
-  const hasPw = Boolean((process.env.APP_PASSWORD || '').trim());
-  checks.push(
-    hasPw
-      ? { id: 'security', title: 'حماية الدخول', status: 'ok', detail: 'كلمة المرور مفعّلة.' }
-      : {
-          id: 'security',
-          title: 'حماية الدخول',
-          status: process.env.NODE_ENV === 'production' ? 'fail' : 'warn',
-          detail: 'ما في كلمة مرور (APP_PASSWORD). إذا الموقع منشور على الإنترنت فأي شخص يقدر يستعمل مفاتيحك وينشر على صفحتك. اضبطها بمتغيرات البيئة.',
-        },
-  );
+  // 7) وضع التشغيل المباشر (بدون كلمة مرور حسب رغبة المستخدم)
+  checks.push({
+    id: 'security',
+    title: 'وضع الدخول المباشر',
+    status: 'ok',
+    detail: 'الاستوديو يفتح مباشرة بدون كلمة مرور ومخصص لإنتاج الفيديو والإعلانات وعروض الأسعار.',
+  });
 
   // 8) السوشيال
   if (hasSocial) {

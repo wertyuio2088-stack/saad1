@@ -702,10 +702,24 @@ export async function cascadeFreeCloudFallback(params: {
     }
   }
 
-  // 4.5 بوابة LLM7 المجانية بدون مفتاح
-  for (const id of ['llm7-free', 'llm7-fast', 'llm7-pro'] as const) {
+  // 4.5 بوابة LLM7 وPollinations OpenAI المجانية بدون مفتاح
+  for (const id of [
+    'llm7-gpt41-free',
+    'llm7-gemini-free',
+    'llm7-qwen-free',
+    'llm7-deepseek-free',
+    'llm7-claude-free',
+    'llm7-free',
+    'llm7-fast',
+    'llm7-pro',
+    'pollinations-chat-fast',
+    'pollinations-chat-arabic',
+    'pollinations-chat-sales',
+  ] as const) {
     if (isProviderCoolingDown(id)) continue;
-    const llm7 = await callKeyedProvider({ def: KEYED_PROVIDER_MAP[id], customAi, systemPrompt, messages, jsonMode });
+    const def = KEYED_PROVIDER_MAP[id];
+    if (!def) continue;
+    const llm7 = await callKeyedProvider({ def, customAi, systemPrompt, messages, jsonMode });
     if (llm7.ok && llm7.text) return { ok: true, text: llm7.text, label: `Auto Cascade ← ${llm7.label}` };
   }
 

@@ -1,26 +1,22 @@
 import { lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
-import { AdminGate } from './components/AdminGate.tsx';
 import './index.css';
 
-// تقسيم الكود: الزبون ما يحمّل كود لوحة الأدمن (أخف وأسرع)
-const AdminApp = lazy(() => import('./App.tsx'));
+// الاستوديو هو التطبيق الرئيسي مباشرة بدون أي كلمة مرور أو بوابة أدمن
+const StudioApp = lazy(() => import('./App.tsx'));
 const CustomerSite = lazy(() => import('./customer/CustomerSite.tsx'));
 
-const isAdmin = window.location.pathname.startsWith('/admin');
+const isStorefront = window.location.pathname.startsWith('/store');
 
 const Loading = () => (
-  <div className="flex min-h-screen items-center justify-center text-sm font-semibold text-slate-500">جاري التحميل...</div>
+  <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#070B14] text-slate-300" dir="rtl">
+    <div className="h-10 w-10 animate-spin rounded-full border-2 border-slate-700 border-t-sky-400" />
+    <p className="text-sm font-semibold tracking-wide text-slate-400">جاري تشغيل استوديو جنة الحارث...</p>
+  </div>
 );
 
 createRoot(document.getElementById('root')!).render(
   <Suspense fallback={<Loading />}>
-    {isAdmin ? (
-      <AdminGate>
-        <AdminApp />
-      </AdminGate>
-    ) : (
-      <CustomerSite />
-    )}
+    {isStorefront ? <CustomerSite /> : <StudioApp />}
   </Suspense>,
 );

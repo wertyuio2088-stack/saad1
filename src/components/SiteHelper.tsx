@@ -112,34 +112,35 @@ export const SiteHelper: React.FC<Props> = ({ currentTab, onNavigate }) => {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          aria-label="مساعد البرنامج"
-          className="fixed bottom-20 lg:bottom-6 end-4 z-50 inline-flex items-center gap-2 rounded-full bg-gradient-to-l from-blue-700 to-indigo-700 px-4 py-3 text-xs font-bold text-white shadow-lg shadow-blue-900/30 hover:scale-105 transition-transform cursor-pointer"
+          aria-label="مساعد الاستوديو"
+          className="fixed bottom-20 lg:bottom-6 end-4 z-50 inline-flex items-center gap-2 rounded-2xl border border-sky-400/35 bg-[#0D1526]/95 px-4 py-3 text-xs font-extrabold text-white shadow-2xl backdrop-blur-xl hover:border-sky-400 hover:bg-[#111D35] active:scale-[0.97] transition-all cursor-pointer"
         >
-          <MessageCircleQuestion className="w-5 h-5" />
-          <span className="hidden sm:inline">مساعد البرنامج</span>
+          <MessageCircleQuestion className="w-5 h-5 text-sky-400" />
+          <span className="hidden sm:inline">مساعد الاستوديو</span>
         </button>
       )}
 
       {open && (
-        <div className="fixed bottom-20 lg:bottom-6 end-4 z-50 flex w-[min(380px,calc(100vw-2rem))] max-h-[min(560px,75vh)] flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl">
-          <div className="flex items-center justify-between gap-2 bg-gradient-to-l from-blue-700 to-indigo-700 px-3.5 py-2.5 text-white">
-            <div className="flex items-center gap-2 text-sm font-extrabold">
-              <Sparkles className="w-4 h-4" /> مساعد البرنامج
-              <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold">مجاني</span>
+        <div className="fixed bottom-20 lg:bottom-6 end-4 z-50 flex w-[min(390px,calc(100vw-2rem))] max-h-[min(570px,76vh)] flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-white/95 dark:bg-[#0B1221]/95 backdrop-blur-xl shadow-2xl">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800 bg-slate-900 dark:bg-[#0F172A] px-4 py-3 text-white">
+            <div className="flex items-center gap-2.5 text-sm font-extrabold">
+              <Sparkles className="w-4 h-4 text-sky-400" />
+              <span>مساعد الاستوديو</span>
+              <span className="text-[11px] font-medium text-sky-300">بدون مفتاح</span>
             </div>
-            <button type="button" onClick={() => setOpen(false)} aria-label="إغلاق" className="rounded-lg p-1 hover:bg-white/20 cursor-pointer">
+            <button type="button" onClick={() => setOpen(false)} aria-label="إغلاق" className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10 hover:text-white cursor-pointer">
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="flex-1 space-y-2.5 overflow-y-auto p-3 text-[13px] leading-relaxed bg-slate-50 dark:bg-slate-950/60">
+          <div className="flex-1 space-y-2.5 overflow-y-auto p-3.5 text-[13px] leading-relaxed bg-slate-50/70 dark:bg-[#070B14]/60">
             {msgs.map((m, i) => (
               <div key={i} className={m.role === 'user' ? 'flex justify-start' : 'flex justify-end'}>
                 <div
-                  className={`max-w-[88%] whitespace-pre-wrap rounded-2xl px-3 py-2 ${
+                  className={`max-w-[88%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 ${
                     m.role === 'user'
-                      ? 'bg-blue-700 text-white rounded-ss-sm'
-                      : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-se-sm'
+                      ? 'bg-sky-500 text-slate-950 font-semibold rounded-ss-sm'
+                      : 'bg-white dark:bg-[#111B30] text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700/80 rounded-se-sm'
                   }`}
                 >
                   {m.content}
@@ -150,7 +151,7 @@ export const SiteHelper: React.FC<Props> = ({ currentTab, onNavigate }) => {
                         onNavigate(m.go!);
                         setOpen(false);
                       }}
-                      className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
+                      className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
                     >
                       افتح «{getTabInfo(m.go)?.ar}» <ArrowLeft className="w-3.5 h-3.5" />
                     </button>
@@ -161,19 +162,19 @@ export const SiteHelper: React.FC<Props> = ({ currentTab, onNavigate }) => {
                       type="button"
                       disabled={busy}
                       onClick={() => applyFix(f.id)}
-                      className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 px-3 py-1.5 text-xs font-bold text-white cursor-pointer disabled:opacity-60"
+                      className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 px-3 py-1.5 text-xs font-bold text-slate-950 cursor-pointer disabled:opacity-60"
                     >
                       <Wrench className="w-3.5 h-3.5" /> {f.label}
                     </button>
                   ))}
-                  {m.meta && <div className="mt-1 text-[10px] text-slate-400">{m.meta}</div>}
+                  {m.meta && <div className="mt-1 text-[10px] opacity-70">{m.meta}</div>}
                 </div>
               </div>
             ))}
             {busy && (
               <div className="flex justify-end">
-                <div className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-500">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" /> أفكر...
+                <div className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111B30] px-3 py-2 text-xs text-slate-500 dark:text-slate-300">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-400" /> جاري الرد...
                 </div>
               </div>
             )}
@@ -181,13 +182,13 @@ export const SiteHelper: React.FC<Props> = ({ currentTab, onNavigate }) => {
           </div>
 
           {msgs.length <= 1 && (
-            <div className="flex flex-wrap gap-1.5 border-t border-slate-200 dark:border-slate-800 px-3 py-2">
+            <div className="flex flex-wrap gap-1.5 border-t border-slate-200 dark:border-slate-800 px-3 py-2.5">
               {SUGGESTIONS.map((s) => (
                 <button
                   key={s}
                   type="button"
                   onClick={() => ask(s)}
-                  className="rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
+                  className="rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/70 px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-sky-400/60 cursor-pointer"
                 >
                   {s}
                 </button>
@@ -195,30 +196,30 @@ export const SiteHelper: React.FC<Props> = ({ currentTab, onNavigate }) => {
             </div>
           )}
 
-          <div className="flex border-t border-slate-200 dark:border-slate-800 px-2.5 pt-2">
+          <div className="flex border-t border-slate-200 dark:border-slate-800 px-3 pt-2.5">
             <button
               type="button"
               onClick={runCheck}
               disabled={busy}
-              className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/30 px-3 py-1 text-[11px] font-bold text-rose-700 dark:text-rose-300 cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/60 px-3 py-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:border-sky-400/50 cursor-pointer disabled:opacity-60"
             >
-              <HeartPulse className="w-3.5 h-3.5" /> افحص النظام وأصلح
+              <HeartPulse className="w-3.5 h-3.5 text-rose-400" /> افحص النظام وأصلح
             </button>
           </div>
-          <div className="flex items-center gap-2 p-2.5">
+          <div className="flex items-center gap-2 p-3">
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && ask(input)}
-              placeholder="اسأل عن أي شي بالبرنامج..."
-              className="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-100"
+              placeholder="اسأل عن الفيديو أو الإعلان أو عرض السعر..."
+              className="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#070B14] px-3 py-2 text-xs text-slate-900 dark:text-slate-100 outline-none focus:border-sky-400"
             />
             <button
               type="button"
               onClick={() => ask(input)}
               disabled={busy || !input.trim()}
               aria-label="إرسال"
-              className="rounded-xl bg-blue-700 hover:bg-blue-800 p-2.5 text-white disabled:opacity-50 cursor-pointer"
+              className="rounded-xl bg-sky-500 hover:bg-sky-400 p-2.5 text-slate-950 disabled:opacity-50 cursor-pointer transition-colors"
             >
               <Send className="w-4 h-4 rtl:-scale-x-100" />
             </button>

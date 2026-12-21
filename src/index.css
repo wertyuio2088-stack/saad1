@@ -1,12 +1,49 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ===== Janat Al-Hareth Creative Studio Design Tokens ===== */
+:root {
+  --studio-canvas: #f4f6fa;
+  --studio-surface: #ffffff;
+  --studio-surface-2: #f8fafc;
+  --studio-border: rgba(15, 23, 42, 0.09);
+  --studio-border-strong: rgba(15, 23, 42, 0.16);
+  --studio-text: #0f172a;
+  --studio-text-muted: #475569;
+  --studio-accent: #0284c7;
+  --studio-accent-amber: #d97706;
+}
+
+.dark {
+  --studio-canvas: #070b14;
+  --studio-surface: rgba(13, 20, 36, 0.86);
+  --studio-surface-2: rgba(18, 28, 49, 0.72);
+  --studio-border: rgba(148, 163, 184, 0.13);
+  --studio-border-strong: rgba(148, 163, 184, 0.24);
+  --studio-text: #f1f5f9;
+  --studio-text-muted: #94a3b8;
+  --studio-accent: #38bdf8;
+  --studio-accent-amber: #f59e0b;
+}
+
 @layer base {
   html {
-    font-family: "Tajawal", system-ui, sans-serif;
+    font-family: "Tajawal", system-ui, -apple-system, sans-serif;
     direction: rtl;
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: var(--studio-canvas);
+    color: var(--studio-text);
+  }
+
+  .dark body {
+    background-color: #070b14;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 85% -10%, rgba(14, 165, 233, 0.09), transparent 60%),
+      radial-gradient(ellipse 65% 45% at 10% 0%, rgba(245, 158, 11, 0.06), transparent 55%),
+      radial-gradient(ellipse 70% 50% at 50% 100%, rgba(30, 58, 138, 0.08), transparent 60%);
+    background-attachment: fixed;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -27,11 +64,81 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid #2563eb;
+    outline: 2px solid #38bdf8;
     outline-offset: 2px;
   }
 }
 
+/* ===== Studio Surfaces & Glassmorphism ===== */
+.studio-glass {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border-color: var(--studio-border);
+}
+
+.dark .studio-glass {
+  background: rgba(9, 14, 26, 0.78);
+  border-color: rgba(148, 163, 184, 0.14);
+}
+
+.studio-card {
+  background: var(--studio-surface);
+  border: 1px solid var(--studio-border);
+  border-radius: 1rem;
+  transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark .studio-card {
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+}
+
+.studio-card-hover:hover {
+  border-color: rgba(56, 189, 248, 0.32);
+  transform: translateY(-2px);
+}
+
+/* ===== Studio Typography Comfort & Dark Harmonization ===== */
+.studio-shell .text-\[9px\] { font-size: 11px; line-height: 1.45; }
+.studio-shell .text-\[10px\] { font-size: 11.5px; line-height: 1.45; }
+.studio-shell .text-\[11px\] { font-size: 12.5px; line-height: 1.5; }
+.studio-shell .text-xs { font-size: 13.5px; line-height: 1.55; }
+.studio-shell input,
+.studio-shell select,
+.studio-shell textarea {
+  font-size: 13.5px;
+}
+.studio-shell button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Harmonize inner tabs' dark slate surfaces with deep studio obsidian */
+.dark .studio-shell section.bg-slate-900,
+.dark .studio-shell .dark\:bg-slate-900 {
+  background-color: rgba(13, 20, 36, 0.88);
+  border-color: rgba(148, 163, 184, 0.13);
+}
+.dark .studio-shell .dark\:border-slate-800 {
+  border-color: rgba(148, 163, 184, 0.13);
+}
+.dark .studio-shell .dark\:bg-slate-800,
+.dark .studio-shell .dark\:bg-slate-800\/60 {
+  background-color: rgba(19, 29, 50, 0.78);
+}
+.dark .studio-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.dark .studio-shell select,
+.dark .studio-shell textarea {
+  border-color: rgba(148, 163, 184, 0.2);
+}
+.dark .studio-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+.dark .studio-shell select:focus,
+.dark .studio-shell textarea:focus {
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
+/* ===== Utilities ===== */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -43,7 +150,7 @@
 @keyframes fadeSlideIn {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -52,46 +159,65 @@
 }
 
 .animate-fade-up {
-  animation: fadeSlideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeSlideIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .animate-fade-up {
-    animation: none;
+@keyframes studioShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
   }
 }
 
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+.studio-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(148, 163, 184, 0.12) 25%,
+    rgba(148, 163, 184, 0.22) 50%,
+    rgba(148, 163, 184, 0.12) 75%
+  );
+  background-size: 200% 100%;
+  animation: studioShimmer 1.4s ease-in-out infinite;
 }
 
+.dark .studio-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(30, 41, 59, 0.65) 25%,
+    rgba(51, 65, 85, 0.72) 50%,
+    rgba(30, 41, 59, 0.65) 75%
+  );
+  background-size: 200% 100%;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
 ::-webkit-scrollbar-track {
   background: transparent;
 }
-
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 3px;
+  background: rgba(148, 163, 184, 0.4);
+  border-radius: 999px;
 }
-
 .dark ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: rgba(71, 85, 105, 0.65);
 }
-
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: rgba(56, 189, 248, 0.6);
 }
 
-
-/* ===== لوحة الأدمن: خطوط أكبر وأريح للعين (واجهة الزبائن غير متأثرة) ===== */
-.admin-shell .text-\[9px\] { font-size: 10.5px; line-height: 1.4; }
-.admin-shell .text-\[10px\] { font-size: 11.5px; line-height: 1.45; }
-.admin-shell .text-\[11px\] { font-size: 12.5px; line-height: 1.5; }
-.admin-shell .text-xs { font-size: 13.5px; line-height: 1.55; }
-.admin-shell input, .admin-shell select, .admin-shell textarea { font-size: 13.5px; }
-.admin-shell button { -webkit-tap-highlight-color: transparent; }
-.admin-shell :focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
-  .admin-shell * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .animate-fade-up,
+  .studio-skeleton {
+    animation: none;
+  }
+  .studio-shell * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { CornerDownLeft, Search } from 'lucide-react';
 import { NAV_GROUPS } from './AppNav.tsx';
 import type { NavTabId } from '../data/siteHelp.ts';
@@ -12,7 +13,6 @@ interface Cmd {
   run: () => void;
 }
 
-/** لوحة أوامر (Ctrl+K): انتقل لأي قسم بسرعة بالكتابة */
 export const CommandPalette: React.FC<{
   open: boolean;
   onClose: () => void;
@@ -35,7 +35,7 @@ export const CommandPalette: React.FC<{
         run: () => onNavigate(i.id),
       })),
     );
-    const ex = extra.map((e) => ({ ...e, group: isEn ? 'Actions' : 'إجراءات', icon: CornerDownLeft }));
+    const ex = extra.map((e) => ({ ...e, group: isEn ? 'Actions' : 'إجراءات سريعة', icon: CornerDownLeft }));
     return [...nav, ...ex];
   }, [isEn, onNavigate, extra]);
 
@@ -51,9 +51,9 @@ export const CommandPalette: React.FC<{
       setTimeout(() => inputRef.current?.focus(), 30);
     }
   }, [open]);
+
   useEffect(() => setSel(0), [q]);
 
-  if (!open) return null;
   const go = (c?: Cmd) => {
     if (!c) return;
     c.run();
@@ -61,54 +61,83 @@ export const CommandPalette: React.FC<{
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-start justify-center p-4 pt-[12vh]" role="dialog" aria-modal="true">
-      <button type="button" aria-label="close" className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl">
-        <div className="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 px-4">
-          <Search className="w-4 h-4 text-slate-400" />
-          <input
-            ref={inputRef}
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape') onClose();
-              else if (e.key === 'ArrowDown') {
-                e.preventDefault();
-                setSel((s) => Math.min(list.length - 1, s + 1));
-              } else if (e.key === 'ArrowUp') {
-                e.preventDefault();
-                setSel((s) => Math.max(0, s - 1));
-              } else if (e.key === 'Enter') go(list[sel]);
-            }}
-            placeholder={isEn ? 'Go to… (type to search)' : 'انتقل إلى... (اكتب للبحث)'}
-            className="h-12 flex-1 bg-transparent text-sm text-slate-900 dark:text-slate-100 outline-none"
+    <AnimatePresence>
+      {open && (
+        <div className="fixed inset-0 z-[70] flex items-start justify-center p-4 pt-[12vh]" role="dialog" aria-modal="true">
+          <motion.button
+            type="button"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            aria-label="close"
+            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+            onClick={onClose}
           />
-          <kbd className="rounded border border-slate-300 dark:border-slate-600 px-1.5 text-[10px] text-slate-400">Esc</kbd>
+          <motion.div
+            initial={{ opacity: 0, y: -10, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.97 }}
+            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            className="relative w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0D1526] shadow-2xl"
+          >
+            <div className="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 px-4">
+              <Search className="h-4 w-4 shrink-0 text-sky-500 dark:text-sky-400" />
+              <input
+                ref={inputRef}
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') onClose();
+                  else if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    setSel((s) => Math.min(list.length - 1, s + 1));
+                  } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    setSel((s) => Math.max(0, s - 1));
+                  } else if (e.key === 'Enter') go(list[sel]);
+                }}
+                placeholder={isEn ? 'Search tools, video, quotes, AI chat...' : 'ابحث عن استوديو الفيديو، عروض الأسعار، الدردشة...'}
+                className="h-14 flex-1 bg-transparent text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 outline-none"
+              />
+              <kbd className="rounded-lg border border-slate-300 dark:border-slate-700 px-2 py-0.5 text-[11px] font-mono text-slate-400">
+                Esc
+              </kbd>
+            </div>
+            <ul className="max-h-80 overflow-y-auto p-2">
+              {list.length === 0 && (
+                <li className="p-8 text-center text-xs text-slate-400">
+                  {isEn ? 'No matching studio tool' : 'لا توجد أداة مطابقة للبحث'}
+                </li>
+              )}
+              {list.map((c, i) => {
+                const Icon = c.icon;
+                const active = i === sel;
+                return (
+                  <li key={c.id}>
+                    <button
+                      type="button"
+                      onMouseEnter={() => setSel(i)}
+                      onClick={() => go(c)}
+                      className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-start transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-sky-500/15 text-slate-900 dark:text-white'
+                          : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                      }`}
+                    >
+                      <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-sky-600 dark:text-sky-400' : 'text-slate-400'}`} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-xs font-bold">{c.label}</span>
+                        <span className="block truncate text-[11px] text-slate-400 dark:text-slate-500">{c.hint}</span>
+                      </span>
+                      <span className="shrink-0 text-[11px] font-medium text-slate-400">{c.group}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </motion.div>
         </div>
-        <ul className="max-h-80 overflow-y-auto p-2">
-          {list.length === 0 && <li className="p-6 text-center text-xs text-slate-400">{isEn ? 'No results' : 'لا نتائج'}</li>}
-          {list.map((c, i) => {
-            const Icon = c.icon;
-            return (
-              <li key={c.id}>
-                <button
-                  type="button"
-                  onMouseEnter={() => setSel(i)}
-                  onClick={() => go(c)}
-                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start cursor-pointer ${i === sel ? 'bg-blue-50 dark:bg-blue-950/40' : ''}`}
-                >
-                  <Icon className="w-4 h-4 shrink-0 text-slate-500" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-xs font-bold text-slate-900 dark:text-slate-100">{c.label}</span>
-                    <span className="block truncate text-[10px] text-slate-400">{c.hint}</span>
-                  </span>
-                  <span className="shrink-0 text-[10px] font-semibold text-slate-400">{c.group}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-    </div>
+      )}
+    </AnimatePresence>
   );
 };
