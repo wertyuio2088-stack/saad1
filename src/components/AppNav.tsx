@@ -9,7 +9,9 @@ import {
   Download,
   FileText,
   Film,
+  FolderKanban,
   FolderOpen,
+  GitBranch,
   HeartPulse,
   Home,
   Layers,
@@ -45,6 +47,7 @@ export const NAV_GROUPS: NavGroup[] = [
     titleEn: 'Workspace',
     items: [
       { id: 'home', ar: 'لوحة الاستوديو', en: 'Studio Home', hintAr: 'نظرة عامة ومشاريع أخيرة', hintEn: 'Overview & recent work', icon: Home },
+      { id: 'projects', ar: 'مدير المشاريع', en: 'Projects', hintAr: 'حفظ دائم ونسخ احتياطية', hintEn: 'Persistent projects & snapshots', icon: FolderKanban },
     ],
   },
   {
@@ -79,7 +82,8 @@ export const NAV_GROUPS: NavGroup[] = [
     titleAr: 'الذكاء الاصطناعي والدردشة',
     titleEn: 'AI & Chat',
     items: [
-      { id: 'assistant', ar: 'الدردشة الذكية', en: 'AI Chat Studio', hintAr: 'محادثة ومساعد مبيعات وهندسة', hintEn: 'Sales & engineering chat', icon: Bot, featured: true },
+      { id: 'assistant', ar: 'الدردشة الذكية والصوت', en: 'NEXUS AI Core', hintAr: 'صوت عراقي + أوامر وتنفيذ', hintEn: 'Voice & real tool calling', icon: Bot, featured: true },
+      { id: 'flow', ar: 'الأتمتة المرئية', en: 'Flow Builder', hintAr: 'مسارات عمل بعقد حقيقية', hintEn: 'Real automated workflows', icon: GitBranch, featured: true },
       { id: 'ai', ar: 'المزودون بدون مفتاح', en: 'Keyless Providers', hintAr: 'محركات مجانية + Ollama', hintEn: 'Free engines & Ollama', icon: Cpu },
     ],
   },

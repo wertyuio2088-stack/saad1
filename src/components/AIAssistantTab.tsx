@@ -20,6 +20,8 @@ import {
 } from 'lucide-react';
 import { COMPANY_PROFILE } from '../data/catalog.ts';
 import { AI_PROVIDER_CATALOG } from '../data/providers.ts';
+import type { NavTabId } from '../data/siteHelp.ts';
+import { NexusVoiceCore, parseNexusToolCommand } from './NexusVoiceCore.tsx';
 import type { AIChatMessage, AIProvider, ProductItem, VoiceProvider } from '../types.ts';
 
 interface AIAssistantTabProps {
@@ -33,6 +35,7 @@ interface AIAssistantTabProps {
   selectedProduct: ProductItem;
   products?: ProductItem[];
   onSendTextToPublish: (text: string) => void;
+  onNavigate?: (tab: NavTabId) => void;
 }
 
 type CalcMode = 'tdh' | 'amps' | 'units' | 'fire' | 'pipes';
@@ -103,6 +106,7 @@ export const AIAssistantTab: React.FC<AIAssistantTabProps> = ({
   selectedProduct,
   products = [],
   onSendTextToPublish,
+  onNavigate,
 }) => {
   const [messages, setMessages] = useState<AIChatMessage[]>(() => {
     try {
@@ -234,6 +238,26 @@ export const AIAssistantTab: React.FC<AIAssistantTabProps> = ({
     if (!customText) setInput('');
     const currentImage = attachedImage;
     setAttachedImage('');
+
+    // Real deterministic Tool Calling for Iraqi Arabic / Arabic / English commands
+    if (!currentImage && onNavigate && text) {
+      const toolMatch = parseNexusToolCommand(text);
+      if (toolMatch) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `tool-${Date.now()}`,
+            role: 'assistant',
+            providerUsed: `NEXUS Tool Call · ${toolMatch.toolName}`,
+            content: toolMatch.replyAr,
+            timestamp: new Date().toISOString(),
+          },
+        ]);
+        setTimeout(() => onNavigate(toolMatch.tab), 320);
+        return;
+      }
+    }
+
     setIsSending(true);
 
     try {
@@ -500,6 +524,16 @@ export const AIAssistantTab: React.FC<AIAssistantTabProps> = ({
             </button>
           </div>
         )}
+
+        {/* NEXUS AI Voice & Real Tool Calling Bar */}
+        <div className="border-b border-slate-200/70 dark:border-slate-800/80 bg-slate-950/30 px-4 py-3">
+          <NexusVoiceCore
+            busy={isSending}
+            lastAssistantText={messages.filter((m) => m.role === 'assistant').slice(-1)[0]?.content}
+            onTranscriptCommand={(cmd) => sendMessage(cmd)}
+            onNavigate={onNavigate}
+          />
+        </div>
 
         {/* Categorized Prompt Studio Templates */}
         <div className="border-b border-slate-200/70 dark:border-slate-800/80 bg-white/80 dark:bg-[#0B1221]/60 px-4 py-3 space-y-2.5">

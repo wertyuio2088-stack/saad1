@@ -19,6 +19,8 @@ export type NavTabId =
   | 'studiovideo'
   | 'storefront'
   | 'assets'
+  | 'flow'
+  | 'projects'
   | 'windows';
 
 export interface TabInfo {
@@ -84,6 +86,20 @@ export const TAB_INFO: TabInfo[] = [
     en: 'Asset Library',
     desc: 'كل الصور والتصاميم والتعليقات الصوتية والفيديوهات المحفوظة فعلياً داخل الاستوديو مع البحث والتحميل والإرسال للفيديو.',
     keywords: ['مكتبة', 'وسائط', 'اصول', 'أصول', 'ملفات', 'صوت', 'صور', 'فيديوهات', 'assets', 'media', 'library'],
+  },
+  {
+    id: 'flow',
+    ar: 'الأتمتة المرئية',
+    en: 'Flow Builder',
+    desc: 'بناء وتشغيل مسارات عمل حقيقية متعددة الخطوات (منتج ← سكريبت AI ← صورة ← صوت ← نشر) وحفظها على الخادم.',
+    keywords: ['فلو', 'أتمتة', 'اتمتة', 'سير عمل', 'عقد', 'workflow', 'flow', 'automation', 'nodes'],
+  },
+  {
+    id: 'projects',
+    ar: 'مدير المشاريع',
+    en: 'Project Manager',
+    desc: 'حفظ المشاريع الإبداعية فعلياً على الخادم مع القوالب والنسخ الاحتياطية (Snapshots) والاستعادة والفتح السريع.',
+    keywords: ['مشاريع', 'مشروع', 'نسخة', 'إصدار', 'project', 'projects', 'snapshot', 'archive'],
   },
   {
     id: 'video',

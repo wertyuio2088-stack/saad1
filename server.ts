@@ -30,6 +30,7 @@ import {
 import { KEYED_PROVIDERS, KEYED_PROVIDER_MAP, isKeyedProvider } from './src/data/keyedProviders.ts';
 import { buildSiteHelperPrompt, extractGoTarget } from './src/data/siteHelp.ts';
 import { setupAuth } from './serverAuth.ts';
+import { registerNexusRoutes } from './serverNexus.ts';
 import { registerProductAI } from './serverProductAI.ts';
 import { flushInsightsNow, getAnalytics, initInsights, sendTelegram } from './serverInsights.ts';
 import { DEFAULT_AUTOPILOT, normalizeAutopilot, registerAutopilot } from './serverAutopilot.ts';
@@ -1621,6 +1622,7 @@ async function startServer() {
 
   // ===== المصادقة + واجهة الزبون العامة (بعد قراءة JSON) =====
   setupAuth(app);
+  registerNexusRoutes(app, { mediaDir: MEDIA_DIR, ffmpegAvailable: () => Boolean(findFfmpegBinary()) });
   const notify = async (text: string): Promise<void> => {
     const n = readDb().notifications;
     if (n?.telegramBotToken && n?.telegramChatId) await sendTelegram(n.telegramBotToken, n.telegramChatId, text);
@@ -5220,15 +5222,22 @@ initFilters(); renderCatalog(); calcAll();
       return;
     }
 
-    if (kind === 'shortcut-bat') {
-      const p = path.join(__dirname, 'create-desktop-shortcut.bat');
+    if (kind === 'shortcut-bat' || kind === 'install-bat' || kind === 'diagnostics-bat' || kind === 'repair-bat') {
+      const fileMap: Record<string, string> = {
+        'shortcut-bat': 'create-desktop-shortcut.bat',
+        'install-bat': 'install.bat',
+        'diagnostics-bat': 'diagnostics.bat',
+        'repair-bat': 'repair.bat',
+      };
+      const fileName = fileMap[kind];
+      const p = path.join(__dirname, fileName);
       if (fs.existsSync(p)) {
         res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-        res.setHeader('Content-Disposition', 'attachment; filename="create-desktop-shortcut.bat"');
+        res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
         res.send(fs.readFileSync(p, 'utf8'));
         return;
       }
-      res.status(404).json({ error: 'ملف الاختصار غير موجود' });
+      res.status(404).json({ error: `الملف ${fileName} غير موجود` });
       return;
     }
 

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import {
   Globe,
   Layers,
@@ -10,28 +10,18 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { COMPANY_PROFILE, INITIAL_PRODUCTS } from './data/catalog.ts';
 import { type AppLang, LanguageContext, UI_TRANSLATIONS } from './i18n/translations.ts';
-import { AutoPublishCenter } from './components/AutoPublishCenter.tsx';
 import { AIAssistantTab } from './components/AIAssistantTab.tsx';
 import { CatalogSection } from './components/CatalogSection.tsx';
-import { CustomerQuoteSection } from './components/CustomerQuoteSection.tsx';
-import { IdeaFactoryTab } from './components/IdeaFactoryTab.tsx';
-import { OllamaAndAISection } from './components/OllamaAndAISection.tsx';
 import { BottomNav, SidebarNav } from './components/AppNav.tsx';
 import { HomeDashboard } from './components/HomeDashboard.tsx';
 import { DoctorTab } from './components/DoctorTab.tsx';
 import { StorefrontAdminTab } from './components/StorefrontAdminTab.tsx';
 import { SmartProductTab } from './components/SmartProductTab.tsx';
-import { AssetLibraryTab } from './components/AssetLibraryTab.tsx';
-import { VideoStudioTab } from './components/VideoStudioTab.tsx';
-import { MontageEditor } from './components/MontageEditor.tsx';
 import { PageHeader } from './components/PageHeader.tsx';
 import { CommandPalette } from './components/CommandPalette.tsx';
 import { SiteHelper } from './components/SiteHelper.tsx';
 import type { NavTabId } from './data/siteHelp.ts';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallButton.tsx';
-import { VideoMontageStudio } from './components/VideoMontageStudio.tsx';
-import { WhiteBackgroundStudio } from './components/WhiteBackgroundStudio.tsx';
-import { WindowsAndGuideSection } from './components/WindowsAndGuideSection.tsx';
 import {
   NotificationCenter,
   StudioSkeletonDashboard,
@@ -40,6 +30,20 @@ import {
 } from './components/ui/StudioUI.tsx';
 import { KEYED_PROVIDERS } from './data/keyedProviders.ts';
 import { AI_PROVIDER_CATALOG } from './data/providers.ts';
+
+// Lazy-loaded heavy creative studios for faster initial load & lower RAM usage
+const AutoPublishCenter = React.lazy(() => import('./components/AutoPublishCenter.tsx').then((m) => ({ default: m.AutoPublishCenter })));
+const CustomerQuoteSection = React.lazy(() => import('./components/CustomerQuoteSection.tsx').then((m) => ({ default: m.CustomerQuoteSection })));
+const IdeaFactoryTab = React.lazy(() => import('./components/IdeaFactoryTab.tsx').then((m) => ({ default: m.IdeaFactoryTab })));
+const OllamaAndAISection = React.lazy(() => import('./components/OllamaAndAISection.tsx').then((m) => ({ default: m.OllamaAndAISection })));
+const AssetLibraryTab = React.lazy(() => import('./components/AssetLibraryTab.tsx').then((m) => ({ default: m.AssetLibraryTab })));
+const FlowBuilderTab = React.lazy(() => import('./components/FlowBuilderTab.tsx').then((m) => ({ default: m.FlowBuilderTab })));
+const ProjectManagerTab = React.lazy(() => import('./components/ProjectManagerTab.tsx').then((m) => ({ default: m.ProjectManagerTab })));
+const VideoStudioTab = React.lazy(() => import('./components/VideoStudioTab.tsx').then((m) => ({ default: m.VideoStudioTab })));
+const MontageEditor = React.lazy(() => import('./components/MontageEditor.tsx').then((m) => ({ default: m.MontageEditor })));
+const VideoMontageStudio = React.lazy(() => import('./components/VideoMontageStudio.tsx').then((m) => ({ default: m.VideoMontageStudio })));
+const WhiteBackgroundStudio = React.lazy(() => import('./components/WhiteBackgroundStudio.tsx').then((m) => ({ default: m.WhiteBackgroundStudio })));
+const WindowsAndGuideSection = React.lazy(() => import('./components/WindowsAndGuideSection.tsx').then((m) => ({ default: m.WindowsAndGuideSection })));
 import type {
   AIProvider,
   AutoPromoCampaign,
@@ -399,6 +403,7 @@ const StudioShell: React.FC = () => {
                 >
                   <PageHeader tab={activeTab} isEn={isEn} />
 
+                  <Suspense fallback={<StudioSkeletonDashboard />}>
                   {activeTab === 'home' && (
                     <HomeDashboard
                       products={products}
@@ -532,6 +537,24 @@ const StudioShell: React.FC = () => {
                     />
                   )}
 
+                  {activeTab === 'flow' && (
+                    <FlowBuilderTab
+                      products={products}
+                      onOpenAssets={() => setActiveTab('assets')}
+                      onOpenPublish={() => setActiveTab('publish')}
+                    />
+                  )}
+
+                  {activeTab === 'projects' && (
+                    <ProjectManagerTab
+                      products={products}
+                      onOpenProjectTab={(tab, pid) => {
+                        if (pid) setSelectedProductId(pid);
+                        setActiveTab(tab);
+                      }}
+                    />
+                  )}
+
                   {activeTab === 'video' && (
                     <div className="flex gap-2 rounded-2xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#0D1424]/90 p-1.5 shadow-sm">
                       {([
@@ -621,6 +644,7 @@ const StudioShell: React.FC = () => {
                       voiceProvider={voiceProvider}
                       selectedProduct={selectedProduct}
                       products={products}
+                      onNavigate={setActiveTab}
                       onSendTextToPublish={(text) => {
                         setLatestCampaign({
                           title: selectedProduct.name,
@@ -662,6 +686,7 @@ const StudioShell: React.FC = () => {
                   )}
 
                   {activeTab === 'windows' && <WindowsAndGuideSection onRefreshState={loadState} />}
+                  </Suspense>
                 </motion.div>
               </AnimatePresence>
             )}
