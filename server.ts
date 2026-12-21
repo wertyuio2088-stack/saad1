@@ -5222,13 +5222,17 @@ initFilters(); renderCatalog(); calcAll();
       return;
     }
 
-    if (kind === 'shortcut-bat' || kind === 'install-bat' || kind === 'diagnostics-bat' || kind === 'repair-bat') {
-      const fileMap: Record<string, string> = {
-        'shortcut-bat': 'create-desktop-shortcut.bat',
-        'install-bat': 'install.bat',
-        'diagnostics-bat': 'diagnostics.bat',
-        'repair-bat': 'repair.bat',
-      };
+    const fileMap: Record<string, string> = {
+      'shortcut-bat': 'create-desktop-shortcut.bat',
+      'install-bat': 'install.bat',
+      'diagnostics-bat': 'diagnostics.bat',
+      'repair-bat': 'repair.bat',
+      'stop-bat': 'STOP.bat',
+      'update-bat': 'UPDATE.bat',
+      'build-bat': 'BUILD.bat',
+      'build-guide': 'BUILD_WINDOWS_AR.md',
+    };
+    if (Object.prototype.hasOwnProperty.call(fileMap, kind)) {
       const fileName = fileMap[kind];
       const p = path.join(__dirname, fileName);
       if (fs.existsSync(p)) {

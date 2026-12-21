@@ -1,0 +1,17 @@
+{
+  "name": "saad-nexus-desktop",
+  "version": "7.0.0",
+  "private": true,
+  "description": "SAAD NEXUS — Jannah Al-Harith Creative Intelligence Studio (Windows Desktop Edition)",
+  "author": "Jannah Al-Harith Creative Studio",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win --x64 --config electron-builder.yml",
+    "dist:dir": "electron-builder --dir --config electron-builder.yml"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.0"
+  }
+}

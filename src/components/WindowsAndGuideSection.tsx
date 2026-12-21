@@ -28,6 +28,7 @@ import { useLang } from '../i18n/translations.ts';
 import { renderCatalogSummaryPdf } from '../utils/documentExports.ts';
 import type { ProductItem, SelfHealReport, SystemAuditReport } from '../types.ts';
 import { PWAInstallButton } from './PWAInstallButton.tsx';
+import { DesktopEditionCard } from './DesktopEditionCard.tsx';
 
 interface WindowsAndGuideSectionProps {
   onRefreshState?: () => Promise<void>;
@@ -198,6 +199,11 @@ export const WindowsAndGuideSection: React.FC<WindowsAndGuideSectionProps> = ({ 
 
   return (
     <div className="space-y-6">
+      <DesktopEditionCard
+        onDownload={downloadFileSafely}
+        downloadingKey={downloadingKey}
+      />
+
       {/* Windows Installer, Download Center & Backup Banner */}
       <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">

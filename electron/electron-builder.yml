@@ -1,0 +1,45 @@
+appId: com.janatalhareth.saadnexus
+productName: SAAD NEXUS
+copyright: Copyright © Jannah Al-Harith Creative Studio
+directories:
+  output: ../release
+  buildResources: .
+files:
+  - main.cjs
+  - preload.cjs
+  - splash.html
+  - icon.png
+  - icon.ico
+extraResources:
+  - from: ./server-bundle.cjs
+    to: app-server/server-bundle.cjs
+  - from: ../dist
+    to: app-server/dist
+  - from: ../data
+    to: app-server/data
+  - from: ../public
+    to: app-server/public
+  - from: ../
+    to: app-server
+    filter:
+      - "*.bat"
+win:
+  icon: icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: SAAD NEXUS
+  artifactName: SAAD_NEXUS_SETUP.exe
+  uninstallDisplayName: SAAD NEXUS
+portable:
+  artifactName: SAAD_NEXUS_PORTABLE.exe

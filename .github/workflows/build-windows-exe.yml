@@ -1,0 +1,56 @@
+name: Build Windows EXE (SAAD NEXUS)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/**'
+      - 'electron/**'
+      - 'public/**'
+      - 'server*.ts'
+      - 'package.json'
+      - '.github/workflows/build-windows-exe.yml'
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install root dependencies
+        run: npm install --include=dev --legacy-peer-deps
+
+      - name: Build web frontend (dist/)
+        run: npm run build
+
+      - name: Bundle standalone backend server
+        run: npx esbuild server.ts --bundle --platform=node --format=cjs --target=node20 --external:vite --external:lightningcss --external:fsevents --banner:js="var __nexus_meta_url=require('url').pathToFileURL(__filename).href;" --define:import.meta.url=__nexus_meta_url --outfile=electron/server-bundle.cjs
+
+      - name: Install Electron dependencies
+        working-directory: electron
+        run: npm install --legacy-peer-deps
+
+      - name: Build SAAD_NEXUS_SETUP.exe and SAAD_NEXUS_PORTABLE.exe
+        working-directory: electron
+        run: npm run dist:win
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Upload Windows installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: SAAD-NEXUS-Windows-v7.0
+          path: |
+            release/SAAD_NEXUS_SETUP.exe
+            release/SAAD_NEXUS_PORTABLE.exe
+          retention-days: 30
