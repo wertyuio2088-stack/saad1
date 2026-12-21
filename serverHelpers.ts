@@ -423,7 +423,7 @@ export async function callKeyedProvider(params: {
     callOpenAiCompatibleChat({
       baseUrl,
       model,
-      apiKey: key || (def.keyOptional ? 'unused' : undefined),
+      apiKey: key || undefined,
       systemPrompt,
       messages,
       jsonMode,

@@ -305,7 +305,7 @@ const CustomerSite: React.FC = () => {
             {settings.workingHours && <div className="flex items-center gap-2"><Clock className="h-4 w-4 text-blue-700" /> {settings.workingHours}</div>}
           </div>
           <div className="text-xs sm:text-end">
-            <a href="/admin" className="text-slate-300 hover:text-slate-500">دخول الإدارة</a>
+            <a href="/" className="text-slate-400 hover:text-sky-600 transition-colors">الاستوديو</a>
           </div>
         </div>
       </footer>

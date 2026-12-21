@@ -284,6 +284,21 @@ export const WindowsAndGuideSection: React.FC<WindowsAndGuideSectionProps> = ({ 
               )}
               {isEn ? 'Portable Offline App (.HTML)' : 'النسخة المحمولة بملف واحد (بدون تثبيت)'}
             </button>
+            <button
+              type="button"
+              disabled={downloadingKey === 'shortcut-bat'}
+              onClick={() =>
+                downloadFileSafely('/api/windows/script/shortcut-bat', 'create-desktop-shortcut.bat', 'shortcut-bat')
+              }
+              className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-amber-700 cursor-pointer disabled:opacity-60 whitespace-nowrap"
+            >
+              {downloadingKey === 'shortcut-bat' ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Laptop className="w-4 h-4" />
+              )}
+              {isEn ? 'Desktop App Shortcut (.BAT)' : 'أيقونة سطح مكتب ويندوز (.BAT)'}
+            </button>
             <a
               href="/api/export/full-workbook-xlsx"
               download="JanatAlHareth-Complete-Workbook.xlsx"

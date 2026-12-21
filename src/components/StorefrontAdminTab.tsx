@@ -96,7 +96,7 @@ export const StorefrontAdminTab: React.FC = () => {
   };
   const reqs = data.requests.filter((r) => filter === 'all' || r.status === filter);
   const newCount = data.requests.filter((r) => r.status === 'new').length;
-  const siteUrl = `${window.location.origin}/`;
+  const siteUrl = `${window.location.origin}/store`;
 
   const toggle = (k: 'showPrices' | 'advisorEnabled' | 'requestsEnabled', label: string, hint: string) => (
     <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 dark:border-slate-700 p-3">
@@ -116,12 +116,12 @@ export const StorefrontAdminTab: React.FC = () => {
             <Store className="w-5 h-5 text-blue-700" /> واجهة الزبائن
           </h2>
           <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
-            صفحة عامة بدون تسجيل دخول: الزبون يتصفح، يسأل المستشار الذكي، ويطلب سعر. كل شي ثاني (فيديو، ذكاء، نشر، مزودين) يبقى للإدارة فقط.
+            صفحة عامة مخصصة للزبائن على المسار /store: يتصفحون المنتجات، يسألون المستشار الذكي، ويرسلون طلبات الأسعار مباشرة إلى هنا.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <code dir="ltr" className="rounded-lg bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5 text-[11px] text-slate-700 dark:text-slate-200">{siteUrl}</code>
-          <a href="/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-xl bg-blue-700 hover:bg-blue-800 px-3.5 py-2 text-xs font-bold text-white">
+          <a href="/store" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-xl bg-blue-700 hover:bg-blue-800 px-3.5 py-2 text-xs font-bold text-white">
             <ExternalLink className="w-3.5 h-3.5" /> افتح واجهة الزبون
           </a>
         </div>

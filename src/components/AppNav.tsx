@@ -9,6 +9,7 @@ import {
   Download,
   FileText,
   Film,
+  FolderOpen,
   HeartPulse,
   Home,
   Layers,
@@ -54,6 +55,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { id: 'video', ar: 'محرر المونتاج', en: 'Montage Editor', hintAr: 'خط زمني وقوالب احترافية', hintEn: 'Timeline & templates', icon: Film },
       { id: 'idea', ar: 'مصنع الإعلانات', en: 'Ad Factory', hintAr: 'سيناريو وبوستات وحملات', hintEn: 'Scripts, captions & hooks', icon: Sparkles },
       { id: 'studio', ar: 'استوديو الصور', en: 'Image Studio', hintAr: 'خلفية بيضاء وبوسترات', hintEn: 'Clean cutouts & posters', icon: Paintbrush },
+      { id: 'assets', ar: 'مكتبة الوسائط', en: 'Asset Library', hintAr: 'كل الصور والصوتيات والفيديو', hintEn: 'All media, audio & video', icon: FolderOpen },
     ],
   },
   {

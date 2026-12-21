@@ -1,16 +1,19 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   Clapperboard,
   Copy,
+  CopyPlus,
   Download,
   FileSpreadsheet,
   FileText,
+  Layers,
   MessageCircle,
   Plus,
   Printer,
   RefreshCw,
   Save,
+  Search,
   Trash2,
 } from 'lucide-react';
 import { COMPANY_PROFILE } from '../data/catalog.ts';
@@ -20,6 +23,16 @@ import {
   downloadQuoteWordDoc,
 } from '../utils/documentExports.ts';
 import type { CustomerQuote, ProductItem, QuoteLineItem } from '../types.ts';
+
+type QuoteStatus = 'draft' | 'sent' | 'accepted';
+
+const QUOTE_STATUS_META: Record<QuoteStatus, { label: string; cls: string }> = {
+  draft: { label: 'مسودة', cls: 'bg-slate-500/15 text-slate-600 dark:text-slate-300 border-slate-400/30' },
+  sent: { label: 'مرسل', cls: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30' },
+  accepted: { label: 'مقبول', cls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30' },
+};
+
+const QUOTE_STATUS_STORAGE_KEY = 'jhc_quote_statuses_v1';
 
 interface CustomerQuoteSectionProps {
   products: ProductItem[];
@@ -86,15 +99,130 @@ export const CustomerQuoteSection: React.FC<CustomerQuoteSectionProps> = ({
   const [exchangeRate, setExchangeRate] = useState(1500);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState('');
+  const [quoteSearch, setQuoteSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | QuoteStatus>('all');
+  const [quoteStatuses, setQuoteStatuses] = useState<Record<string, QuoteStatus>>(() => {
+    try {
+      const raw = localStorage.getItem(QUOTE_STATUS_STORAGE_KEY);
+      return raw ? (JSON.parse(raw) as Record<string, QuoteStatus>) : {};
+    } catch {
+      return {};
+    }
+  });
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const logoImgRef = useRef<HTMLImageElement | null>(null);
 
   const subtotal = items.reduce((sum, it) => sum + it.qty * it.unitPrice, 0);
   const grandTotal = Math.max(0, subtotal - discount + deliveryFee);
+  const equivalentText =
+    currency === 'USD'
+      ? `≈ ${Math.round(grandTotal * exchangeRate).toLocaleString('en-US')} د.ع`
+      : `≈ $${(grandTotal / Math.max(1, exchangeRate)).toLocaleString('en-US', { maximumFractionDigits: 1 })}`;
 
   const formatMoney = (val: number) =>
     currency === 'IQD' ? `${val.toLocaleString('en-US')} د.ع` : `$${val.toLocaleString('en-US')}`;
+
+  const updateQuoteStatus = (id: string, status: QuoteStatus) => {
+    setQuoteStatuses((prev) => {
+      const next = { ...prev, [id]: status };
+      try {
+        localStorage.setItem(QUOTE_STATUS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage quota errors
+      }
+      return next;
+    });
+  };
+
+  const applyTemplate = (kind: 'farm' | 'fire' | 'wholesale') => {
+    const newNo = `JHC-${new Date().getFullYear()}-${String(Date.now()).slice(-4)}`;
+    setQuoteNumber(newNo);
+    const makeLine = (idx: number, fallbackName: string, qty: number, usdPrice: number): QuoteLineItem => {
+      const p = products[idx] || products[0];
+      const unitPrice = currency === 'IQD' ? Math.round(usdPrice * exchangeRate) : usdPrice;
+      return {
+        id: `qi-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 5)}`,
+        productId: p?.id || 'custom',
+        name: p?.name || fallbackName,
+        origin: p?.origin || 'إيطالي / تركي',
+        specs: p ? `${p.powerHp} · ${p.phase} · ${p.maxHeadM}` : 'مواصفات تجارية معتمدة',
+        qty,
+        unitPrice,
+      };
+    };
+
+    if (kind === 'farm') {
+      setCustomerName('مشروع مزرعة وبئر زراعي');
+      setValidityDays(7);
+      setNotes('يشمل الفحص الموقعي والضمان الحقيقي على الملف النحاس مع توفر الكابلات ولوحة الحماية والتجهيز للمحافظات.');
+      setItems([
+        makeLine(0, 'غطاس بئر زراعي', 1, 320),
+        {
+          id: `qi-${Date.now()}-cable`,
+          productId: 'custom',
+          name: 'كابل غاطس نحاس + لوحة حماية',
+          origin: 'تركي / إيطالي',
+          specs: 'مقاوم للرطوبة مع قاطع حراري',
+          qty: 1,
+          unitPrice: currency === 'IQD' ? Math.round(95 * exchangeRate) : 95,
+        },
+      ]);
+      setMsg('تم تطبيق قالب «مزرعة وبئر زراعي» — عدّل الأسعار والكمية حسب طلب الزبون.');
+    } else if (kind === 'fire') {
+      setCustomerName('منظومة إطفاء وحريق لمبنى تجاري');
+      setValidityDays(10);
+      setNotes('عرض فني لمنظومة ضغط عالي مخصصة للحريق مع الفحص الموقعي وشهادة ضمان وتجهيز كامل.');
+      const fireIdx = products.findIndex((p) => p.category.includes('حريق') || p.name.includes('حريق'));
+      setItems([
+        makeLine(fireIdx >= 0 ? fireIdx : 1, 'مضخة منظومة حريق ضغط عالي', 1, 650),
+        {
+          id: `qi-${Date.now()}-panel`,
+          productId: 'custom',
+          name: 'مفتاح ضغط + لوحة تحكم وتشغيل تلقائي',
+          origin: 'إيطالي / أوروبي',
+          specs: 'تشغيل أوتوماتيك مع حماية من الحمل الزائد',
+          qty: 1,
+          unitPrice: currency === 'IQD' ? Math.round(180 * exchangeRate) : 180,
+        },
+      ]);
+      setMsg('تم تطبيق قالب «منظومة حريق» بنجاح.');
+    } else {
+      setCustomerName('تجهيز جملة ومقاولين');
+      setValidityDays(5);
+      setNotes('أسعار جملة خاصة للتجار والمقاولين — يشمل التحميل والتجهيز السريع لجميع محافظات العراق.');
+      setItems([
+        makeLine(0, 'مضخة ضغط عالي', 5, 220),
+        makeLine(1, 'محرك كهربائي نحاس', 3, 190),
+      ]);
+      setMsg('تم تطبيق قالب «تجهيز جملة ومقاولين» بنجاح.');
+    }
+  };
+
+  const handleDuplicateQuote = (q: CustomerQuote) => {
+    const newNo = `JHC-${new Date().getFullYear()}-${String(Date.now()).slice(-4)}`;
+    setQuoteNumber(newNo);
+    setCustomerName(`${q.customerName} (نسخة)`);
+    setCustomerPhone(q.customerPhone);
+    setGovernorate(q.governorate);
+    setCurrency(q.currency);
+    setDiscount(q.discount);
+    setDeliveryFee(q.deliveryFee);
+    setValidityDays(q.validityDays);
+    setNotes(q.notes);
+    setItems(q.items.map((it, idx) => ({ ...it, id: `qi-${Date.now()}-${idx}` })));
+    setMsg(`تم نسخ العرض السابق برقم جديد ${newNo} — اضغط «حفظ» لإضافته للسجل.`);
+  };
+
+  const filteredSavedQuotes = useMemo(() => {
+    const q = quoteSearch.trim().toLowerCase();
+    return savedQuotes.filter((item) => {
+      const st = quoteStatuses[item.id] || 'draft';
+      if (statusFilter !== 'all' && st !== statusFilter) return false;
+      if (!q) return true;
+      return `${item.quoteNumber} ${item.customerName} ${item.governorate} ${item.customerPhone}`.toLowerCase().includes(q);
+    });
+  }, [savedQuotes, quoteSearch, statusFilter, quoteStatuses]);
 
   useEffect(() => {
     const img = new Image();
@@ -522,8 +650,8 @@ export const CustomerQuoteSection: React.FC<CustomerQuoteSectionProps> = ({
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 items-start">
         {/* Quote Builder Controls */}
-        <div className="xl:col-span-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+        <div className="xl:col-span-6 studio-card p-5 space-y-5">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-4">
             <div>
               <h2 className="text-base font-bold text-slate-900 dark:text-white">منظومة عروض الأسعار الرسمية للزبائن + مونتاج</h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -537,6 +665,37 @@ export const CustomerQuoteSection: React.FC<CustomerQuoteSectionProps> = ({
             >
               رقم جديد
             </button>
+          </div>
+
+          {/* One-click Quote Templates */}
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+              <Layers className="w-3.5 h-3.5 text-sky-500" />
+              قوالب عروض سريعة بضغطة واحدة
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => applyTemplate('farm')}
+                className="rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/70 px-3 py-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:border-sky-400/60 hover:text-sky-600 dark:hover:text-sky-300 transition-colors cursor-pointer"
+              >
+                قالب مزرعة وبئر
+              </button>
+              <button
+                type="button"
+                onClick={() => applyTemplate('fire')}
+                className="rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/70 px-3 py-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:border-amber-400/60 hover:text-amber-600 dark:hover:text-amber-300 transition-colors cursor-pointer"
+              >
+                قالب منظومة حريق
+              </button>
+              <button
+                type="button"
+                onClick={() => applyTemplate('wholesale')}
+                className="rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/70 px-3 py-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:border-emerald-400/60 hover:text-emerald-600 dark:hover:text-emerald-300 transition-colors cursor-pointer"
+              >
+                قالب جملة ومقاولين
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -752,8 +911,11 @@ export const CustomerQuoteSection: React.FC<CustomerQuoteSectionProps> = ({
             />
           </div>
 
-          <div className="flex items-center justify-between rounded-lg bg-slate-900 dark:bg-slate-950 border border-slate-800 px-4 py-3 text-white">
-            <span className="text-xs font-semibold text-slate-300">المبلغ الصافي النهائي</span>
+          <div className="flex items-center justify-between rounded-xl bg-slate-900 dark:bg-slate-950 border border-slate-800 px-4 py-3 text-white">
+            <div>
+              <span className="block text-xs font-semibold text-slate-300">المبلغ الصافي النهائي</span>
+              <span className="block text-[11px] font-mono text-sky-400 mt-0.5 tabular-nums">{equivalentText}</span>
+            </div>
             <span className="font-mono text-lg font-bold text-emerald-400 tabular-nums">{formatMoney(grandTotal)}</span>
           </div>
 
@@ -766,7 +928,7 @@ export const CustomerQuoteSection: React.FC<CustomerQuoteSectionProps> = ({
         </div>
 
         {/* Live Official Quote Preview & Montage Export */}
-        <div className="xl:col-span-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+        <div className="xl:col-span-6 studio-card p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-4">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">المعاينة الرسمية لعرض السعر</h3>
             <div className="flex flex-wrap items-center gap-2">
@@ -856,47 +1018,111 @@ export const CustomerQuoteSection: React.FC<CustomerQuoteSectionProps> = ({
 
       {/* Saved Quotes History */}
       {savedQuotes.length > 0 && (
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <FileText className="w-4 h-4 text-blue-700 dark:text-blue-400" />
-            سجل عروض الأسعار المحفوظة ({savedQuotes.length})
-          </h3>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-            {savedQuotes.map((q) => {
-              const tot = Math.max(
-                0,
-                q.items.reduce((s, it) => s + it.qty * it.unitPrice, 0) - q.discount + q.deliveryFee,
-              );
-              return (
-                <div key={q.id} className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 p-3 text-xs space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono font-bold text-blue-800 dark:text-blue-400">{q.quoteNumber}</span>
-                    <span className="text-slate-500 dark:text-slate-400">{q.governorate}</span>
-                  </div>
-                  <p className="font-bold text-slate-900 dark:text-white">{q.customerName}</p>
-                  <p className="font-mono font-semibold text-emerald-700 dark:text-emerald-400">
-                    {q.currency === 'IQD' ? `${tot.toLocaleString()} د.ع` : `$${tot.toLocaleString()}`} · {q.items.length} مواد
-                  </p>
-                  <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-700">
-                    <button
-                      type="button"
-                      onClick={() => handleLoadSavedQuote(q)}
-                      className="font-semibold text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
-                    >
-                      فتح وتعديل
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteSavedQuote(q.id)}
-                      className="text-red-600 dark:text-red-400 hover:underline cursor-pointer"
-                    >
-                      حذف
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
+        <div className="studio-card p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <FileText className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+              سجل عروض الأسعار المحفوظة ({filteredSavedQuotes.length}/{savedQuotes.length})
+            </h3>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute start-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={quoteSearch}
+                  onChange={(e) => setQuoteSearch(e.target.value)}
+                  placeholder="بحث بالاسم، الرقم، المحافظة..."
+                  className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 ps-8 pe-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 w-52 focus:border-sky-500 focus:outline-none"
+                />
+              </div>
+              <div className="flex items-center gap-1 rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 text-[11px] font-bold">
+                {(['all', 'draft', 'sent', 'accepted'] as const).map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setStatusFilter(st)}
+                    className={`rounded-md px-2 py-1 cursor-pointer transition-colors ${
+                      statusFilter === st
+                        ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
+                        : 'text-slate-500 dark:text-slate-400'
+                    }`}
+                  >
+                    {st === 'all' ? 'الكل' : QUOTE_STATUS_META[st].label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
+
+          {filteredSavedQuotes.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center text-xs text-slate-500">
+              لا توجد عروض مطابقة للبحث أو الحالة المحددة.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+              {filteredSavedQuotes.map((q) => {
+                const tot = Math.max(
+                  0,
+                  q.items.reduce((s, it) => s + it.qty * it.unitPrice, 0) - q.discount + q.deliveryFee,
+                );
+                const status: QuoteStatus = quoteStatuses[q.id] || 'draft';
+                const statusMeta = QUOTE_STATUS_META[status];
+                return (
+                  <div
+                    key={q.id}
+                    className="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/80 dark:bg-slate-800/60 p-3.5 text-xs space-y-2"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono font-bold text-sky-700 dark:text-sky-400">{q.quoteNumber}</span>
+                      <select
+                        value={status}
+                        onChange={(e) => updateQuoteStatus(q.id, e.target.value as QuoteStatus)}
+                        className={`rounded-md border px-2 py-0.5 text-[10px] font-bold bg-transparent cursor-pointer focus:outline-none ${statusMeta.cls}`}
+                      >
+                        <option value="draft" className="text-slate-900">مسودة</option>
+                        <option value="sent" className="text-slate-900">مرسل</option>
+                        <option value="accepted" className="text-slate-900">مقبول</option>
+                      </select>
+                    </div>
+                    <p className="font-bold text-slate-900 dark:text-white truncate">{q.customerName}</p>
+                    <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                      <span>{q.governorate}</span>
+                      <span>{q.items.length} مواد</span>
+                    </div>
+                    <p className="font-mono font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                      {q.currency === 'IQD' ? `${tot.toLocaleString()} د.ع` : `$${tot.toLocaleString()}`}
+                    </p>
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-700">
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => handleLoadSavedQuote(q)}
+                          className="font-semibold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer"
+                        >
+                          فتح وتعديل
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDuplicateQuote(q)}
+                          className="inline-flex items-center gap-1 font-semibold text-slate-600 dark:text-slate-300 hover:text-sky-400 cursor-pointer"
+                        >
+                          <CopyPlus className="w-3 h-3" />
+                          نسخ
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteSavedQuote(q.id)}
+                        className="text-red-600 dark:text-red-400 hover:underline cursor-pointer"
+                      >
+                        حذف
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
     </div>

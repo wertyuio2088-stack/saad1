@@ -21,6 +21,7 @@ import { HomeDashboard } from './components/HomeDashboard.tsx';
 import { DoctorTab } from './components/DoctorTab.tsx';
 import { StorefrontAdminTab } from './components/StorefrontAdminTab.tsx';
 import { SmartProductTab } from './components/SmartProductTab.tsx';
+import { AssetLibraryTab } from './components/AssetLibraryTab.tsx';
 import { VideoStudioTab } from './components/VideoStudioTab.tsx';
 import { MontageEditor } from './components/MontageEditor.tsx';
 import { PageHeader } from './components/PageHeader.tsx';
@@ -513,6 +514,20 @@ const StudioShell: React.FC = () => {
                       onSendToPublish={(p) => {
                         setSelectedProductId(p.id);
                         setActiveTab('publish');
+                      }}
+                    />
+                  )}
+
+                  {activeTab === 'assets' && (
+                    <AssetLibraryTab
+                      products={products}
+                      onGoVideoStudio={(p) => {
+                        if (p) setSelectedProductId(p.id);
+                        setActiveTab('studiovideo');
+                      }}
+                      onGoMontage={() => {
+                        setMontageMode('editor');
+                        setActiveTab('video');
                       }}
                     />
                   )}

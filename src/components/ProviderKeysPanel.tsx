@@ -51,6 +51,18 @@ export const ProviderKeysPanel: React.FC = () => {
   const [results, setResults] = useState<Record<string, TestResult>>({});
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
+  const [filterMode, setFilterMode] = useState<'all' | 'keyless' | 'connected'>('all');
+  const [batchTesting, setBatchTesting] = useState(false);
+  const [batchResults, setBatchResults] = useState<Array<{ id: string; title: string; ok: boolean; latencyMs?: number; error?: string; sample?: string }>>([]);
+
+  const KEYLESS_TEST_TARGETS = [
+    { id: 'pollinations-chat-fast', title: 'Pollinations Fast (openai-fast)' },
+    { id: 'pollinations-chat-arabic', title: 'Pollinations Arabic (openai)' },
+    { id: 'llm7-free', title: 'LLM7 Default Gateway' },
+    { id: 'llm7-gpt41-free', title: 'LLM7 GPT-OSS 20B' },
+    { id: 'llm7-qwen-free', title: 'LLM7 Gemma 4 31B' },
+    { id: 'llm7-deepseek-free', title: 'LLM7 GPT-OSS 120B' },
+  ];
 
   const load = useCallback(async () => {
     try {
@@ -129,6 +141,29 @@ export const ProviderKeysPanel: React.FC = () => {
     }
   };
 
+  const runBatchKeylessTest = async () => {
+    setBatchTesting(true);
+    setBatchResults([]);
+    for (const target of KEYLESS_TEST_TARGETS) {
+      try {
+        const res = await fetch('/api/ai/providers/test', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: target.id }),
+        });
+        const j = (await res.json()) as TestResult;
+        setBatchResults((prev) => [
+          ...prev,
+          { id: target.id, title: target.title, ok: Boolean(j.ok), latencyMs: j.latencyMs, error: j.error, sample: j.sample },
+        ]);
+      } catch {
+        setBatchResults((prev) => [...prev, { id: target.id, title: target.title, ok: false, error: 'تعذر الاتصال بالخادم' }]);
+      }
+    }
+    await load();
+    setBatchTesting(false);
+  };
+
   const resetCooldowns = async () => {
     await fetch('/api/ai/providers/reset', {
       method: 'POST',
@@ -140,6 +175,11 @@ export const ProviderKeysPanel: React.FC = () => {
 
   const connectedCount = KEY_PAGE_PROVIDERS.filter((p) => p.keyOptional || state?.providerKeys?.[p.id]).length;
   const coolingCount = Object.values(health).filter((h) => h.coolingDown).length;
+  const visibleProviders = KEY_PAGE_PROVIDERS.filter((p) => {
+    if (filterMode === 'keyless') return Boolean(p.keyOptional);
+    if (filterMode === 'connected') return Boolean(p.keyOptional || state?.providerKeys?.[p.id]);
+    return true;
+  });
 
   const renderCard = (p: KeyedProviderDef) => {
     const hasKey = Boolean(state?.providerKeys?.[p.id]);
@@ -152,7 +192,7 @@ export const ProviderKeysPanel: React.FC = () => {
     return (
       <div
         key={p.id}
-        className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 space-y-2.5"
+        className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B1221] p-3.5 space-y-2.5"
       >
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
@@ -161,20 +201,20 @@ export const ProviderKeysPanel: React.FC = () => {
           </div>
           <div className="shrink-0 flex flex-col items-end gap-1">
             {p.keyOptional ? (
-              <span className="rounded-full bg-sky-100 dark:bg-sky-900/40 text-sky-800 dark:text-sky-300 px-2 py-0.5 text-[10px] font-bold">
+              <span className="rounded-md bg-sky-500/15 border border-sky-500/30 text-sky-700 dark:text-sky-300 px-2 py-0.5 text-[10px] font-bold">
                 بدون مفتاح
               </span>
             ) : hasKey ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 px-2 py-0.5 text-[10px] font-bold">
+              <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 text-[10px] font-bold">
                 <CheckCircle2 className="w-3 h-3" /> مفتاح محفوظ
               </span>
             ) : (
-              <span className="rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 px-2 py-0.5 text-[10px] font-bold">
+              <span className="rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 px-2 py-0.5 text-[10px] font-bold">
                 لا يوجد مفتاح
               </span>
             )}
             {h?.coolingDown && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 px-2 py-0.5 text-[10px] font-bold">
+              <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 px-2 py-0.5 text-[10px] font-bold">
                 <PauseCircle className="w-3 h-3" /> متوقف مؤقتاً
               </span>
             )}
@@ -186,7 +226,7 @@ export const ProviderKeysPanel: React.FC = () => {
             <label className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
               {p.keyOptional ? 'توكن اختياري' : 'المفتاح (أو عدة مفاتيح — كل مفتاح بسطر)'}
               {state?.providerKeyPools?.[p.id]?.total ? (
-                <span className="ms-1.5 rounded-full bg-blue-100 dark:bg-blue-900/40 px-1.5 py-0.5 text-[9px] font-bold text-blue-800 dark:text-blue-300">
+                <span className="ms-1.5 rounded bg-sky-500/15 px-1.5 py-0.5 text-[9px] font-bold text-sky-700 dark:text-sky-300">
                   {state.providerKeyPools[p.id].total} مفتاح · {state.providerKeyPools[p.id].ready} جاهز
                 </span>
               ) : null}
@@ -243,7 +283,7 @@ export const ProviderKeysPanel: React.FC = () => {
             href={p.signupUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 dark:text-blue-400 hover:underline"
+            className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-600 dark:text-sky-400 hover:underline"
           >
             <ExternalLink className="w-3 h-3" /> رابط المفتاح
           </a>
@@ -293,27 +333,26 @@ export const ProviderKeysPanel: React.FC = () => {
   };
 
   return (
-    <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 p-4 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <section className="studio-card p-4 sm:p-5 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-xs font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-            <KeyRound className="w-4 h-4 text-blue-700 dark:text-blue-400" />
-            مفاتيح المزودين المجانيين الإضافيين
+          <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+            <KeyRound className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+            مركز اختبار المزودين بدون مفتاح + مفاتيح المزودين
           </h3>
           <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
-            كل مفتاح تضيفه يدخل تلقائياً بسلسلة <b>Auto Cascade</b>. تقدر تضيف <b>أكثر من مفتاح لنفس المزود</b> (كل مفتاح بسطر): البرنامج يوزّعهم بالدور، وإذا مفتاح خلصت حصته يقفز للتالي تلقائياً.
-            المزود اللي يفشل مرتين ورا بعض يوقف 5 دقائق حتى ما يبطّئ الشغل.
+            كل مفتاح تضيفه يُخزَّن على الخادم فقط ويدخل تلقائياً بسلسلة <b>Auto Cascade</b>. اختبر المزودين المجانيين مباشرة لقياس الاستجابة الفعلية.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-1 text-[11px] font-bold text-slate-700 dark:text-slate-200 tabular-nums">
+          <span className="rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-1 text-[11px] font-bold text-slate-700 dark:text-slate-200 tabular-nums">
             جاهز {connectedCount}/{KEY_PAGE_PROVIDERS.length}
           </span>
           {coolingCount > 0 && (
             <button
               type="button"
               onClick={resetCooldowns}
-              className="inline-flex items-center gap-1 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-200 px-2.5 py-1 text-[11px] font-bold cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-200 px-2.5 py-1 text-[11px] font-bold cursor-pointer"
             >
               <PlayCircle className="w-3.5 h-3.5" /> إعادة تفعيل {coolingCount} متوقف
             </button>
@@ -337,17 +376,83 @@ export const ProviderKeysPanel: React.FC = () => {
         </div>
       </div>
 
+      {/* Real Batch Keyless Speed Tester */}
+      <div className="rounded-xl border border-sky-500/25 bg-sky-500/5 p-3.5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="text-xs font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+              <Zap className="w-3.5 h-3.5 text-sky-500" />
+              فحص السرعة الفعلي للمحركات المجانية (بدون مفتاح)
+            </div>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              يرسل طلب اختبار حقيقي لكل محرك مجاني ويعرض زمن الاستجابة الفعلي أو سبب الرفض (مثل حدود الشبكة).
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={runBatchKeylessTest}
+            disabled={batchTesting}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 px-3.5 py-1.5 text-xs font-bold text-white cursor-pointer disabled:opacity-60"
+          >
+            {batchTesting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5" />}
+            {batchTesting ? 'جارٍ الاختبار الحقيقي...' : 'اختبر المحركات المجانية الآن'}
+          </button>
+        </div>
+
+        {batchResults.length > 0 && (
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {batchResults.map((br) => (
+              <div
+                key={br.id}
+                className={`rounded-lg border p-2.5 text-[11px] space-y-1 ${
+                  br.ok
+                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200'
+                    : 'border-rose-500/25 bg-rose-500/10 text-rose-800 dark:text-rose-200'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 font-bold">
+                  <span className="truncate">{br.title}</span>
+                  <span className="font-mono shrink-0 tabular-nums">{br.latencyMs ? `${br.latencyMs}ms` : '—'}</span>
+                </div>
+                <div className="truncate opacity-90">{br.ok ? `نجح · ${br.sample || 'جاهز'}` : `غير متاح الآن: ${br.error || 'خطأ'}`}</div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Filter Tabs */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        {([
+          { id: 'all', label: `الكل (${KEY_PAGE_PROVIDERS.length})` },
+          { id: 'keyless', label: 'بدون مفتاح' },
+          { id: 'connected', label: `جاهز (${connectedCount})` },
+        ] as const).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setFilterMode(tab.id)}
+            className={`rounded-lg border px-3 py-1.5 text-[11px] font-bold cursor-pointer transition-colors ${
+              filterMode === tab.id
+                ? 'border-sky-500/50 bg-sky-500/15 text-sky-700 dark:text-sky-300'
+                : 'border-slate-200 dark:border-slate-700/80 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
       {notice && (
         <div className="rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 px-3 py-1.5 text-[11px] font-semibold">
           {notice}
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">{KEY_PAGE_PROVIDERS.map(renderCard)}</div>
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">{visibleProviders.map(renderCard)}</div>
 
       <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed">
-        مزودو Groq (GPT-OSS / Llama 4) يستعملون مفتاح Groq الموجود أعلاه، ومزودو OpenRouter الإضافيون (GPT-OSS / Gemma) يستعملون مفتاح OpenRouter.
-        أسماء الموديلات عند المزودين تتغير مع الوقت — إذا موديل وقف، غيّره من حقل «الموديل» بدون تعديل كود.
+        ملاحظة صادقة: Pollinations بدون مفتاح يسمح برد واحد كل 45 ثانية لكل شبكة، وLLM7 بدون مفتاح يفرض حصة ساعية لكل عنوان IP. للحصول على سرعة عالية واستقرار يومي، أضف مفتاح Gemini أو Groq المجاني أعلاه.
       </p>
     </section>
   );

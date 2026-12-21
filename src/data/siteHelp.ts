@@ -18,6 +18,7 @@ export type NavTabId =
   | 'addproduct'
   | 'studiovideo'
   | 'storefront'
+  | 'assets'
   | 'windows';
 
 export interface TabInfo {
@@ -76,6 +77,13 @@ export const TAB_INFO: TabInfo[] = [
     en: 'Image Studio',
     desc: 'صور المنتج بخلفية بيضاء، إزالة الخلفية، خلفيات استوديو وقوالب تصاميم.',
     keywords: ['صورة', 'خلفية', 'بيضاء', 'تصميم', 'بوستر', 'استوديو', 'image', 'background'],
+  },
+  {
+    id: 'assets',
+    ar: 'مكتبة الوسائط',
+    en: 'Asset Library',
+    desc: 'كل الصور والتصاميم والتعليقات الصوتية والفيديوهات المحفوظة فعلياً داخل الاستوديو مع البحث والتحميل والإرسال للفيديو.',
+    keywords: ['مكتبة', 'وسائط', 'اصول', 'أصول', 'ملفات', 'صوت', 'صور', 'فيديوهات', 'assets', 'media', 'library'],
   },
   {
     id: 'video',

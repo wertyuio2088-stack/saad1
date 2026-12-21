@@ -2135,6 +2135,69 @@ async function startServer() {
     res.json({ url: `/media/${filename}`, filename });
   });
 
+  // List real stored media assets from data/media/ + linked product media
+  app.get('/api/media/list', (_req, res) => {
+    try {
+      const files: Array<{
+        filename: string;
+        url: string;
+        kind: 'image' | 'svg' | 'audio' | 'video';
+        sizeBytes: number;
+        updatedAt: string;
+        source: 'media';
+      }> = [];
+      if (fs.existsSync(MEDIA_DIR)) {
+        for (const entry of fs.readdirSync(MEDIA_DIR, { withFileTypes: true })) {
+          if (!entry.isFile()) continue;
+          const full = path.join(MEDIA_DIR, entry.name);
+          const stat = fs.statSync(full);
+          const ext = path.extname(entry.name).toLowerCase();
+          let kind: 'image' | 'svg' | 'audio' | 'video' = 'image';
+          if (ext === '.svg') kind = 'svg';
+          else if (['.mp3', '.wav', '.ogg', '.m4a'].includes(ext)) kind = 'audio';
+          else if (['.mp4', '.webm', '.mov'].includes(ext)) kind = 'video';
+          files.push({
+            filename: entry.name,
+            url: `/media/${encodeURIComponent(entry.name)}`,
+            kind,
+            sizeBytes: stat.size,
+            updatedAt: stat.mtime.toISOString(),
+            source: 'media',
+          });
+        }
+      }
+      files.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+      const totalBytes = files.reduce((s, f) => s + f.sizeBytes, 0);
+      res.json({ files, count: files.length, totalBytes });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'تعذر قراءة مجلد الوسائط' });
+    }
+  });
+
+  app.delete('/api/media/:filename', (req, res) => {
+    try {
+      const raw = String(req.params.filename || '');
+      const safeName = path.basename(raw);
+      if (!safeName || safeName !== raw || safeName.includes('..') || safeName.startsWith('.')) {
+        res.status(400).json({ error: 'اسم ملف غير صالح' });
+        return;
+      }
+      const full = path.resolve(MEDIA_DIR, safeName);
+      if (!full.startsWith(path.resolve(MEDIA_DIR) + path.sep)) {
+        res.status(403).json({ error: 'مسار غير مسموح' });
+        return;
+      }
+      if (!fs.existsSync(full)) {
+        res.status(404).json({ error: 'الملف غير موجود' });
+        return;
+      }
+      fs.unlinkSync(full);
+      res.json({ ok: true, filename: safeName });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'تعذر حذف الملف' });
+    }
+  });
+
   // Ollama local discovery + full catalog
   app.get('/api/ollama/models', async (req, res) => {
     const db = readDb();
@@ -5154,6 +5217,18 @@ initFilters(); renderCatalog(); calcAll();
       res.setHeader('Content-Type', 'text/plain; charset=utf-8');
       res.setHeader('Content-Disposition', 'attachment; filename="windows-install-guide.txt"');
       res.send(getReadmeTxtContent());
+      return;
+    }
+
+    if (kind === 'shortcut-bat') {
+      const p = path.join(__dirname, 'create-desktop-shortcut.bat');
+      if (fs.existsSync(p)) {
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+        res.setHeader('Content-Disposition', 'attachment; filename="create-desktop-shortcut.bat"');
+        res.send(fs.readFileSync(p, 'utf8'));
+        return;
+      }
+      res.status(404).json({ error: 'ملف الاختصار غير موجود' });
       return;
     }
 

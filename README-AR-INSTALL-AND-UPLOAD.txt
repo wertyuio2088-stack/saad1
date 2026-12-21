@@ -65,10 +65,28 @@
   ثم شغّل: install-ollama-models.bat
 
 ----------------------------------------------
-رابعاً: المزامنة مع GitHub
+رابعاً: تشغيل كـ «تطبيق سطح مكتب» أو تحويله إلى EXE
+----------------------------------------------
+1. أسرع طريقة بدون برامج ثقيلة (موصى بها):
+   اضغط مرتين على الملف:
+     create-desktop-shortcut.bat
+   سيضيف أيقونة "Janat Al-Hareth Studio" على سطح المكتب!
+   عند تشغيلها يفتح الاستوديو مباشرة داخل نافذة مستقلة (بدون شريط المتصفح) مثل برنامج ويندوز حقيقي.
+
+2. أو عبر زر "تثبيت التطبيق" (PWA) داخل الشريط العلوي في Chrome أو Edge.
+
+3. لتحويل المشروع إلى ملف EXE مستقل على جهازك الويندوز (اختياري):
+   هذا المستودع يعمل كـ Web + Node.js محمول (لا يفرض حزم Electron ثقيلة حتى لا يتعطل التشغيل السريع).
+   إذا أردت بناء EXE على ويندوز لاحقاً، يمكنك تغليفه بـ Electron أو Tauri:
+   - Electron: npm install -D electron electron-builder
+     ثم توجيه النافذة الرئيسية إلى السيرفر المحلي (http://127.0.0.1:3000) وتشغيل electron-builder --win.
+   - Tauri (أخف حجماً): تثبيت Rust + @tauri-apps/cli ثم تشغيل tauri init و tauri build.
+
+----------------------------------------------
+خامساً: المزامنة مع GitHub
 ----------------------------------------------
 اربط المشروع من زر GitHub داخل AI Studio لدفع كل التحديثات مباشرة إلى مستودعك.
 أو محلياً عبر Git:
   git add .
-  git commit -m "Studio dark redesign, keyless AI providers, windows startup fixes"
+  git commit -m "Studio dark redesign, keyless AI providers, asset library, windows shortcut"
   git push
