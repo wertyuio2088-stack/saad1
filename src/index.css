@@ -1,29 +1,51 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ===== Janat Al-Hareth Creative Studio Design Tokens ===== */
+/* ===== SAAD NEXUS TITAN — Obsidian Workstation Design System ===== */
 :root {
-  --studio-canvas: #f4f6fa;
+  --studio-canvas: #f2f4f8;
   --studio-surface: #ffffff;
-  --studio-surface-2: #f8fafc;
+  --studio-surface-2: #f7f9fc;
+  --studio-surface-3: #edf1f7;
   --studio-border: rgba(15, 23, 42, 0.09);
   --studio-border-strong: rgba(15, 23, 42, 0.16);
   --studio-text: #0f172a;
   --studio-text-muted: #475569;
-  --studio-accent: #0284c7;
+  --titan-accent: #2563eb;
+  --titan-accent-2: #7c3aed;
+  --titan-accent-3: #0891b2;
+  --titan-accent-soft: rgba(37, 99, 235, 0.11);
+  --studio-accent: #2563eb;
   --studio-accent-amber: #d97706;
 }
 
 .dark {
-  --studio-canvas: #070b14;
-  --studio-surface: rgba(13, 20, 36, 0.86);
-  --studio-surface-2: rgba(18, 28, 49, 0.72);
-  --studio-border: rgba(148, 163, 184, 0.13);
-  --studio-border-strong: rgba(148, 163, 184, 0.24);
-  --studio-text: #f1f5f9;
-  --studio-text-muted: #94a3b8;
-  --studio-accent: #38bdf8;
+  --studio-canvas: #06070b;
+  --studio-surface: #0b0d14;
+  --studio-surface-2: #10131d;
+  --studio-surface-3: #161b29;
+  --studio-border: rgba(148, 163, 184, 0.11);
+  --studio-border-strong: rgba(148, 163, 184, 0.22);
+  --studio-text: #edf2f9;
+  --studio-text-muted: #8b95a7;
+  --titan-accent: #3b82f6;
+  --titan-accent-2: #8b5cf6;
+  --titan-accent-3: #22d3ee;
+  --titan-accent-soft: rgba(59, 130, 246, 0.14);
+  --studio-accent: #3b82f6;
   --studio-accent-amber: #f59e0b;
+}
+
+/* Optional workstation accent presets (user-selectable in Settings) */
+[data-titan-accent="violet"] {
+  --titan-accent: #7c3aed;
+  --titan-accent-soft: rgba(124, 58, 237, 0.16);
+  --studio-accent: #8b5cf6;
+}
+[data-titan-accent="cyan"] {
+  --titan-accent: #06b6d4;
+  --titan-accent-soft: rgba(6, 182, 212, 0.16);
+  --studio-accent: #22d3ee;
 }
 
 @layer base {
@@ -38,11 +60,11 @@
   }
 
   .dark body {
-    background-color: #070b14;
+    background-color: #06070b;
     background-image:
-      radial-gradient(ellipse 80% 50% at 85% -10%, rgba(14, 165, 233, 0.09), transparent 60%),
-      radial-gradient(ellipse 65% 45% at 10% 0%, rgba(245, 158, 11, 0.06), transparent 55%),
-      radial-gradient(ellipse 70% 50% at 50% 100%, rgba(30, 58, 138, 0.08), transparent 60%);
+      radial-gradient(ellipse 75% 45% at 88% -8%, rgba(59, 130, 246, 0.085), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 12% -6%, rgba(139, 92, 246, 0.075), transparent 55%),
+      radial-gradient(ellipse 55% 40% at 50% 108%, rgba(34, 211, 238, 0.045), transparent 60%);
     background-attachment: fixed;
   }
 
@@ -64,95 +86,130 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid #38bdf8;
+    outline: 2px solid var(--titan-accent);
     outline-offset: 2px;
   }
 }
 
-/* ===== Studio Surfaces & Glassmorphism ===== */
-.studio-glass {
-  background: rgba(255, 255, 255, 0.82);
+/* ===== TITAN Workstation Surfaces ===== */
+.titan-topbar {
+  background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
   border-color: var(--studio-border);
 }
+.dark .titan-topbar {
+  background: rgba(7, 9, 14, 0.9);
+  border-color: rgba(148, 163, 184, 0.11);
+}
+
+.titan-panel {
+  background: var(--studio-surface);
+  border-color: var(--studio-border);
+}
+
+.titan-panel-elevated {
+  background: var(--studio-surface-2);
+  border: 1px solid var(--studio-border);
+}
+
+.studio-glass {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border-color: var(--studio-border);
+}
 
 .dark .studio-glass {
-  background: rgba(9, 14, 26, 0.78);
-  border-color: rgba(148, 163, 184, 0.14);
+  background: rgba(9, 11, 18, 0.84);
+  border-color: rgba(148, 163, 184, 0.12);
 }
 
 .studio-card {
   background: var(--studio-surface);
   border: 1px solid var(--studio-border);
-  border-radius: 1rem;
-  transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: 0.875rem;
+  transition: border-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .dark .studio-card {
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.035);
 }
 
 .studio-card-hover:hover {
-  border-color: rgba(56, 189, 248, 0.32);
-  transform: translateY(-2px);
+  border-color: rgba(59, 130, 246, 0.38);
+  transform: translateY(-1px);
 }
 
-/* ===== Studio Typography Comfort & Dark Harmonization ===== */
-.studio-shell .text-\[9px\] { font-size: 11px; line-height: 1.45; }
-.studio-shell .text-\[10px\] { font-size: 11.5px; line-height: 1.45; }
-.studio-shell .text-\[11px\] { font-size: 12.5px; line-height: 1.5; }
-.studio-shell .text-xs { font-size: 13.5px; line-height: 1.55; }
+/* Primary workstation CTA */
+.titan-btn-primary {
+  background: linear-gradient(135deg, var(--titan-accent) 0%, var(--titan-accent-2) 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 22px -10px rgba(59, 130, 246, 0.65);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), filter 150ms ease;
+}
+.titan-btn-primary:hover {
+  filter: brightness(1.08);
+}
+.titan-btn-primary:active {
+  transform: scale(0.98);
+}
+
+/* Typography & Readability Harmonization */
+.studio-shell .text-\[9px\] { font-size: 10.5px; line-height: 1.4; }
+.studio-shell .text-\[10px\] { font-size: 11px; line-height: 1.45; }
+.studio-shell .text-\[11px\] { font-size: 12px; line-height: 1.45; }
+.studio-shell .text-xs { font-size: 13px; line-height: 1.5; }
 .studio-shell input,
 .studio-shell select,
 .studio-shell textarea {
-  font-size: 13.5px;
+  font-size: 13px;
 }
 .studio-shell button {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Harmonize inner tabs' dark slate surfaces with deep studio obsidian */
+/* Harmonize existing dark inner tabs cleanly with Obsidian surfaces */
 .dark .studio-shell section.bg-slate-900,
 .dark .studio-shell .dark\:bg-slate-900 {
-  background-color: rgba(11, 18, 33, 0.88);
-  border-color: rgba(148, 163, 184, 0.13);
+  background-color: #0b0d14;
+  border-color: rgba(148, 163, 184, 0.11);
 }
 .dark .studio-shell .dark\:border-slate-800 {
-  border-color: rgba(148, 163, 184, 0.13);
+  border-color: rgba(148, 163, 184, 0.11);
 }
 .dark .studio-shell .dark\:bg-slate-800,
 .dark .studio-shell .dark\:bg-slate-800\/60 {
-  background-color: rgba(17, 27, 48, 0.78);
+  background-color: #121622;
 }
 .dark .studio-shell .dark\:bg-slate-950\/50,
 .dark .studio-shell .dark\:bg-slate-950\/60 {
-  background-color: rgba(7, 11, 20, 0.75);
+  background-color: #07090f;
 }
 .dark .studio-shell .bg-blue-700 {
-  background-color: #0284c7;
+  background-color: var(--titan-accent);
 }
 .dark .studio-shell .bg-blue-700:hover,
 .dark .studio-shell .hover\:bg-blue-800:hover {
-  background-color: #0ea5e9;
+  filter: brightness(1.1);
 }
 .dark .studio-shell .bg-blue-800 {
-  background-color: #0369a1;
+  background-color: #1d4ed8;
 }
 .dark .studio-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
 .dark .studio-shell select,
 .dark .studio-shell textarea {
-  border-color: rgba(148, 163, 184, 0.2);
+  border-color: rgba(148, 163, 184, 0.16);
 }
 .dark .studio-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
 .dark .studio-shell select:focus,
 .dark .studio-shell textarea:focus {
-  border-color: rgba(56, 189, 248, 0.55);
+  border-color: var(--titan-accent);
 }
 
-/* ===== Utilities ===== */
+/* Utilities */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -164,7 +221,7 @@
 @keyframes fadeSlideIn {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -173,56 +230,50 @@
 }
 
 .animate-fade-up {
-  animation: fadeSlideIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeSlideIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes studioShimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
 }
 
 .studio-skeleton {
-  background: linear-gradient(
-    90deg,
-    rgba(148, 163, 184, 0.12) 25%,
-    rgba(148, 163, 184, 0.22) 50%,
-    rgba(148, 163, 184, 0.12) 75%
-  );
+  background: linear-gradient(90deg, rgba(148, 163, 184, 0.1) 25%, rgba(148, 163, 184, 0.2) 50%, rgba(148, 163, 184, 0.1) 75%);
   background-size: 200% 100%;
   animation: studioShimmer 1.4s ease-in-out infinite;
 }
 
 .dark .studio-skeleton {
-  background: linear-gradient(
-    90deg,
-    rgba(30, 41, 59, 0.65) 25%,
-    rgba(51, 65, 85, 0.72) 50%,
-    rgba(30, 41, 59, 0.65) 75%
-  );
+  background: linear-gradient(90deg, rgba(22, 27, 41, 0.7) 25%, rgba(36, 44, 66, 0.85) 50%, rgba(22, 27, 41, 0.7) 75%);
   background-size: 200% 100%;
 }
 
-/* Custom Scrollbars */
+/* Low-RAM / Reduced-Motion Mode */
+.titan-low-ram * {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.05ms !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Custom Thin Desktop Scrollbars */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.4);
+  background: rgba(148, 163, 184, 0.32);
   border-radius: 999px;
 }
 .dark ::-webkit-scrollbar-thumb {
-  background: rgba(71, 85, 105, 0.65);
+  background: rgba(100, 116, 139, 0.45);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(56, 189, 248, 0.6);
+  background: var(--titan-accent);
 }
 
 @media (prefers-reduced-motion: reduce) {

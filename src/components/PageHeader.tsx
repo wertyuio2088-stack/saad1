@@ -13,23 +13,25 @@ export const PageHeader: React.FC<{ tab: NavTabId; isEn: boolean; actions?: Reac
   if (!item || tab === 'home') return null;
   const Icon = item.icon;
   return (
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800/80 pb-4">
-      <div className="flex items-center gap-3.5 min-w-0">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-sky-500/25 bg-sky-500/10 text-sky-600 dark:text-sky-400">
-          <Icon className="h-6 w-6" />
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800/80 pb-3">
+      <div className="flex items-center gap-3 min-w-0">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-500/25 bg-gradient-to-br from-blue-500/15 to-violet-500/15 text-blue-600 dark:text-cyan-400">
+          <Icon className="h-5 w-5" />
         </div>
         <div className="min-w-0">
-          <div className="flex items-center gap-2 text-[11px] font-semibold text-slate-400 dark:text-slate-500">
-            <span>{isEn ? 'Studio' : 'الاستوديو'}</span>
+          <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400 dark:text-slate-500">
+            <span>SAAD NEXUS TITAN</span>
             <span aria-hidden="true">/</span>
             <span>{isEn ? item.group.titleEn : item.group.titleAr}</span>
           </div>
-          <h1 className="truncate font-display text-xl font-extrabold leading-tight text-slate-900 dark:text-white">
-            {isEn ? item.en : item.ar}
-          </h1>
-          <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-            {isEn ? item.hintEn : item.hintAr}
-          </p>
+          <div className="flex flex-wrap items-baseline gap-2">
+            <h1 className="truncate font-display text-lg font-extrabold leading-tight text-slate-900 dark:text-white">
+              {isEn ? item.en : item.ar}
+            </h1>
+            <span className="hidden sm:inline truncate text-xs text-slate-500 dark:text-slate-400">
+              {isEn ? item.hintEn : item.hintAr}
+            </span>
+          </div>
         </div>
       </div>
       {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}

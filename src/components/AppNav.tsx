@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   Bot,
-  ChevronLeft,
-  ChevronRight,
   Clapperboard,
+  Clock,
   Cpu,
   Download,
+  FileDown,
   FileText,
   Film,
   FolderKanban,
@@ -14,18 +14,25 @@ import {
   GitBranch,
   HeartPulse,
   Home,
+  Image as ImageIcon,
   Layers,
+  LayoutTemplate,
+  Megaphone,
+  Mic,
   MoreHorizontal,
-  Paintbrush,
+  PenTool,
   ScanLine,
   Send,
-  Sparkles,
+  Settings,
+  Star,
   Store,
+  UserRound,
+  Waves,
   X,
 } from 'lucide-react';
 import type { NavTabId } from '../data/siteHelp.ts';
 
-interface NavItem {
+export interface NavItem {
   id: NavTabId;
   ar: string;
   en: string;
@@ -35,7 +42,7 @@ interface NavItem {
   featured?: boolean;
 }
 
-interface NavGroup {
+export interface NavGroup {
   titleAr: string;
   titleEn: string;
   items: NavItem[];
@@ -43,69 +50,79 @@ interface NavGroup {
 
 export const NAV_GROUPS: NavGroup[] = [
   {
-    titleAr: 'المركز الإبداعي',
+    titleAr: 'مساحة العمل',
     titleEn: 'Workspace',
     items: [
-      { id: 'home', ar: 'لوحة الاستوديو', en: 'Studio Home', hintAr: 'نظرة عامة ومشاريع أخيرة', hintEn: 'Overview & recent work', icon: Home },
-      { id: 'projects', ar: 'مدير المشاريع', en: 'Projects', hintAr: 'حفظ دائم ونسخ احتياطية', hintEn: 'Persistent projects & snapshots', icon: FolderKanban },
+      { id: 'home', ar: 'الرئيسية', en: 'Home', hintAr: 'مركز القيادة والقوالب', hintEn: 'Welcome & templates', icon: Home },
+      { id: 'assistant', ar: 'NEXUS AI', en: 'NEXUS AI', hintAr: 'دردشة · صوت · وكلاء', hintEn: 'Chat · Voice · Agents', icon: Bot, featured: true },
+      { id: 'projects', ar: 'المشاريع', en: 'Projects', hintAr: 'حفظ دائم ونسخ احتياطية', hintEn: 'Projects & snapshots', icon: FolderKanban },
     ],
   },
   {
-    titleAr: 'إنتاج الفيديو والإعلانات',
-    titleEn: 'Video & Ads',
+    titleAr: 'استوديوهات الإنتاج',
+    titleEn: 'Production Studios',
     items: [
-      { id: 'studiovideo', ar: 'استوديو الفيديو', en: 'Video Studio', hintAr: 'منتج · عرض · فكرة ← MP4', hintEn: 'Product · offer · idea → MP4', icon: Clapperboard, featured: true },
-      { id: 'video', ar: 'محرر المونتاج', en: 'Montage Editor', hintAr: 'خط زمني وقوالب احترافية', hintEn: 'Timeline & templates', icon: Film },
-      { id: 'idea', ar: 'مصنع الإعلانات', en: 'Ad Factory', hintAr: 'سيناريو وبوستات وحملات', hintEn: 'Scripts, captions & hooks', icon: Sparkles },
-      { id: 'studio', ar: 'استوديو الصور', en: 'Image Studio', hintAr: 'خلفية بيضاء وبوسترات', hintEn: 'Clean cutouts & posters', icon: Paintbrush },
-      { id: 'assets', ar: 'مكتبة الوسائط', en: 'Asset Library', hintAr: 'كل الصور والصوتيات والفيديو', hintEn: 'All media, audio & video', icon: FolderOpen },
+      { id: 'studiovideo', ar: 'توليد الفيديو', en: 'Video Generation', hintAr: 'منتج · عرض · فكرة ← MP4', hintEn: 'Product & idea to video', icon: Clapperboard, featured: true },
+      { id: 'studio', ar: 'مختبر الصور', en: 'Image Lab', hintAr: 'تعديل وخلفية بيضاء', hintEn: 'Cutouts & enhancements', icon: ImageIcon },
+      { id: 'video', ar: 'محرر السينما', en: 'Cinema Editor', hintAr: 'خط زمني · مسارات · مونتاج', hintEn: 'Timeline & multitrack', icon: Film, featured: true },
+      { id: 'audiolab', ar: 'استوديو الصوت', en: 'Audio Lab', hintAr: 'TTS · STT · Waveform', hintEn: 'Voice, STT & waveform', icon: Mic },
+      { id: 'scriptlab', ar: 'مختبر السيناريو', en: 'Script Lab', hintAr: 'سكريبت · حوار · مشاهد', hintEn: 'Scripts & storyboards', icon: PenTool },
+      { id: 'characters', ar: 'استوديو الشخصيات', en: 'Character Studio', hintAr: 'مقدمو إعلانات ومراجع', hintEn: 'Brand characters & refs', icon: UserRound },
     ],
   },
   {
-    titleAr: 'عروض الأسعار والنشر',
-    titleEn: 'Quotes & Publishing',
+    titleAr: 'الإعلانات والتصميم',
+    titleEn: 'Ads & Design',
     items: [
-      { id: 'quotes', ar: 'عروض الأسعار', en: 'Quote Builder', hintAr: 'إنشاء وتصدير عروض احترافية', hintEn: 'Create & export PDF quotes', icon: FileText, featured: true },
-      { id: 'publish', ar: 'النشر والجدولة', en: 'Auto Publish', hintAr: 'فيسبوك · تيك توك · إنستغرام', hintEn: 'FB · TikTok · IG scheduler', icon: Send },
-      { id: 'storefront', ar: 'معرض الزبائن والطلبات', en: 'Storefront & Inbox', hintAr: 'الواجهة العامة وطلبات الشراء', hintEn: 'Public catalog & requests', icon: Store },
+      { id: 'idea', ar: 'استوديو الإعلانات', en: 'Advertising Studio', hintAr: 'حملات · عروض · هوكات', hintEn: 'Campaigns & hooks', icon: Megaphone },
+      { id: 'motionlab', ar: 'الموشن ديزاين', en: 'Motion Design', hintAr: 'تايبوغرافي وكشف شعار', hintEn: 'Kinetic type & reveal', icon: Waves },
+      { id: 'designstudio', ar: 'استوديو التصميم', en: 'Design Studio', hintAr: 'بوسترات وبنرات PNG', hintEn: 'Posters & banners', icon: LayoutTemplate },
+      { id: 'publish', ar: 'النشر الاجتماعي', en: 'Social Publisher', hintAr: 'فيسبوك · تيك توك · IG', hintEn: 'Queue & scheduler', icon: Send },
     ],
   },
   {
-    titleAr: 'المنتجات والكتالوج',
-    titleEn: 'Products',
+    titleAr: 'الكتالوج والمبيعات',
+    titleEn: 'Catalog & Quotes',
     items: [
-      { id: 'addproduct', ar: 'إضافة منتج ذكية', en: 'Smart Add Product', hintAr: 'صورة + مواصفات ← بطاقة', hintEn: 'Photo + specs → card', icon: ScanLine },
-      { id: 'catalog', ar: 'كتالوج المنتجات', en: 'Catalog', hintAr: 'إدارة كل المضخات والمحركات', hintEn: 'Manage pumps & motors', icon: Layers },
+      { id: 'quotes', ar: 'عروض الأسعار', en: 'Quotes', hintAr: 'عروض PDF وواتساب', hintEn: 'PDF quotes & WhatsApp', icon: FileText, featured: true },
+      { id: 'catalog', ar: 'كتالوج المنتجات', en: 'Catalog', hintAr: 'المضخات والمحركات', hintEn: 'Pumps & motors', icon: Layers },
+      { id: 'addproduct', ar: 'إضافة منتج ذكية', en: 'Smart Add', hintAr: 'صورة + مواصفات', hintEn: 'Photo + specs', icon: ScanLine },
+      { id: 'storefront', ar: 'معرض الزبائن', en: 'Storefront', hintAr: 'المتجر والطلبات', hintEn: 'Public store & inbox', icon: Store },
     ],
   },
   {
-    titleAr: 'الذكاء الاصطناعي والدردشة',
-    titleEn: 'AI & Chat',
+    titleAr: 'الأصول والتصدير والأتمتة',
+    titleEn: 'Assets & Automation',
     items: [
-      { id: 'assistant', ar: 'الدردشة الذكية والصوت', en: 'NEXUS AI Core', hintAr: 'صوت عراقي + أوامر وتنفيذ', hintEn: 'Voice & real tool calling', icon: Bot, featured: true },
-      { id: 'flow', ar: 'الأتمتة المرئية', en: 'Flow Builder', hintAr: 'مسارات عمل بعقد حقيقية', hintEn: 'Real automated workflows', icon: GitBranch, featured: true },
-      { id: 'ai', ar: 'المزودون بدون مفتاح', en: 'Keyless Providers', hintAr: 'محركات مجانية + Ollama', hintEn: 'Free engines & Ollama', icon: Cpu },
+      { id: 'assets', ar: 'مكتبة الوسائط', en: 'Media Assets', hintAr: 'صور · فيديو · صوت', hintEn: 'All saved media', icon: FolderOpen },
+      { id: 'exportstudio', ar: 'مركز التصدير', en: 'Export Studio', hintAr: 'PDF · Excel · ZIP · MP4', hintEn: 'Formats & downloads', icon: FileDown },
+      { id: 'flow', ar: 'الأتمتة', en: 'Automation', hintAr: 'بناء مسارات عمل حقيقية', hintEn: 'Pipeline builder', icon: GitBranch },
     ],
   },
   {
-    titleAr: 'الأدوات والتشغيل',
-    titleEn: 'Tools & Run Guide',
+    titleAr: 'النظام والاتصال',
+    titleEn: 'System & AI',
     items: [
-      { id: 'doctor', ar: 'فحص النظام', en: 'System Check', hintAr: 'اختبار السرعة والمحركات', hintEn: 'Diagnostics & repair', icon: HeartPulse },
-      { id: 'windows', ar: 'ملفات التشغيل والدليل', en: 'Run Files & Guide', hintAr: 'تشغيل ويندوز · نسخ احتياطي', hintEn: 'Windows scripts & backup', icon: Download },
+      { id: 'ai', ar: 'اتصال الذكاء', en: 'AI Connect', hintAr: 'مزودون مجانيون · Ollama', hintEn: 'Providers & local AI', icon: Cpu },
+      { id: 'doctor', ar: 'فحص النظام', en: 'Diagnostics', hintAr: 'فحص وإصلاح تلقائي', hintEn: 'Health & self-heal', icon: HeartPulse },
+      { id: 'windows', ar: 'ملفات Windows', en: 'Windows Edition', hintAr: 'EXE · سكربتات · نسخ', hintEn: 'EXE builder & scripts', icon: Download },
+      { id: 'settings', ar: 'الإعدادات', en: 'Settings', hintAr: 'المظهر · الأداء · اللغة', hintEn: 'Theme & performance', icon: Settings },
     ],
   },
 ];
 
-const ALL_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
-const BOTTOM_IDS: NavTabId[] = ['home', 'studiovideo', 'quotes', 'assistant'];
+export const ALL_NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap((g) => g.items);
+const BOTTOM_IDS: NavTabId[] = ['home', 'studiovideo', 'assistant', 'designstudio'];
 
 interface SidebarProps {
   active: NavTabId;
   onChange: (id: NavTabId) => void;
   isEn: boolean;
   collapsed: boolean;
-  onToggleCollapse: () => void;
+  favorites: NavTabId[];
+  recents: NavTabId[];
+  onToggleFavorite: (id: NavTabId) => void;
+  onReorderFavorites: (fromIdx: number, toIdx: number) => void;
 }
 
 export const SidebarNav: React.FC<SidebarProps> = ({
@@ -113,106 +130,198 @@ export const SidebarNav: React.FC<SidebarProps> = ({
   onChange,
   isEn,
   collapsed,
-  onToggleCollapse,
+  favorites,
+  recents,
+  onToggleFavorite,
+  onReorderFavorites,
 }) => {
-  const CollapseIcon = isEn
-    ? collapsed
-      ? ChevronRight
-      : ChevronLeft
-    : collapsed
-      ? ChevronLeft
-      : ChevronRight;
+  const [dragFavIdx, setDragFavIdx] = useState<number | null>(null);
+
+  const favItems = useMemo(
+    () => favorites.map((id) => ALL_NAV_ITEMS.find((i) => i.id === id)).filter(Boolean) as NavItem[],
+    [favorites],
+  );
+  const recentItems = useMemo(
+    () =>
+      recents
+        .filter((id) => id !== active)
+        .slice(0, 3)
+        .map((id) => ALL_NAV_ITEMS.find((i) => i.id === id))
+        .filter(Boolean) as NavItem[],
+    [recents, active],
+  );
 
   return (
     <aside
-      className={`hidden lg:flex flex-col shrink-0 transition-[width] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-        collapsed ? 'w-[76px]' : 'w-[264px]'
+      className={`hidden lg:flex flex-col shrink-0 border-e border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-[#090b12] transition-[width] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] select-none ${
+        collapsed ? 'w-[60px]' : 'w-[244px]'
       }`}
     >
-      <div className="sticky top-[76px] flex max-h-[calc(100vh-92px)] flex-col overflow-hidden rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-[#0B1221]/90 backdrop-blur-xl shadow-sm dark:shadow-[0_12px_40px_-20px_rgba(0,0,0,0.8)]">
-        <div className={`flex items-center border-b border-slate-200/70 dark:border-slate-800/80 px-3 py-2.5 ${collapsed ? 'justify-center' : 'justify-between'}`}>
-          {!collapsed && (
-            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
-              {isEn ? 'Studio Navigation' : 'أقسام الاستوديو'}
-            </span>
-          )}
-          <button
-            type="button"
-            onClick={onToggleCollapse}
-            title={collapsed ? (isEn ? 'Expand sidebar' : 'توسيع القائمة') : isEn ? 'Collapse sidebar' : 'طي القائمة'}
-            aria-label={collapsed ? (isEn ? 'Expand sidebar' : 'توسيع القائمة') : isEn ? 'Collapse sidebar' : 'طي القائمة'}
-            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 hover:border-sky-400/60 hover:text-sky-600 dark:hover:text-sky-400 transition-colors cursor-pointer"
-          >
-            <CollapseIcon className="h-3.5 w-3.5" />
-          </button>
-        </div>
-
-        <nav
-          className="flex-1 space-y-4 overflow-y-auto p-2.5 no-scrollbar"
-          aria-label={isEn ? 'Main navigation' : 'التنقل الرئيسي'}
-        >
-          {NAV_GROUPS.map((g) => (
-            <div key={g.titleEn}>
-              {!collapsed ? (
-                <div className="px-2.5 pb-1.5 text-[11px] font-semibold text-slate-400 dark:text-slate-500">
-                  {isEn ? g.titleEn : g.titleAr}
-                </div>
-              ) : (
-                <div className="mx-auto mb-2 h-px w-6 bg-slate-200 dark:bg-slate-800" />
-              )}
-              <div className="space-y-1">
-                {g.items.map((item) => {
-                  const Icon = item.icon;
-                  const on = active === item.id;
-                  return (
+      <nav
+        className="flex-1 overflow-y-auto p-2 space-y-3.5 no-scrollbar"
+        aria-label={isEn ? 'Workstation Navigation' : 'التنقل في الاستوديوهات'}
+      >
+        {/* Favorites (Drag to Reorder) */}
+        {favItems.length > 0 && (
+          <div>
+            {!collapsed ? (
+              <div className="flex items-center gap-1.5 px-2 pb-1 text-[10.5px] font-bold text-amber-500/90">
+                <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                <span>{isEn ? 'Favorites' : 'المفضلة'}</span>
+              </div>
+            ) : (
+              <div className="mx-auto mb-1.5 h-px w-5 bg-amber-500/30" />
+            )}
+            <div className="space-y-0.5">
+              {favItems.map((item, idx) => {
+                const Icon = item.icon;
+                const on = active === item.id;
+                return (
+                  <div
+                    key={`fav-${item.id}`}
+                    draggable
+                    onDragStart={() => setDragFavIdx(idx)}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      if (dragFavIdx !== null && dragFavIdx !== idx) onReorderFavorites(dragFavIdx, idx);
+                      setDragFavIdx(null);
+                    }}
+                    onDragEnd={() => setDragFavIdx(null)}
+                    className={`group flex items-center rounded-lg transition-colors cursor-pointer ${
+                      on
+                        ? 'bg-blue-500/15 text-blue-600 dark:text-blue-300'
+                        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                    }`}
+                  >
                     <button
-                      key={item.id}
                       type="button"
                       onClick={() => onChange(item.id)}
                       title={collapsed ? (isEn ? item.en : item.ar) : undefined}
+                      className={`flex flex-1 min-w-0 items-center ${collapsed ? 'justify-center p-2' : 'gap-2.5 px-2.5 py-1.5 text-start'} cursor-pointer`}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" />
+                      {!collapsed && <span className="truncate text-[12.5px] font-semibold">{isEn ? item.en : item.ar}</span>}
+                    </button>
+                    {!collapsed && (
+                      <button
+                        type="button"
+                        onClick={() => onToggleFavorite(item.id)}
+                        title={isEn ? 'Remove favorite' : 'إزالة من المفضلة'}
+                        className="p-1.5 text-amber-400 opacity-70 hover:opacity-100 cursor-pointer"
+                      >
+                        <Star className="h-3 w-3 fill-amber-400" />
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Recent Workspaces */}
+        {!collapsed && recentItems.length > 0 && (
+          <div>
+            <div className="flex items-center gap-1.5 px-2 pb-1 text-[10.5px] font-bold text-slate-400 dark:text-slate-500">
+              <Clock className="h-3 w-3" />
+              <span>{isEn ? 'Recent' : 'الأخيرة'}</span>
+            </div>
+            <div className="flex flex-wrap gap-1 px-1">
+              {recentItems.map((item) => (
+                <button
+                  key={`rec-${item.id}`}
+                  type="button"
+                  onClick={() => onChange(item.id)}
+                  className="rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#10131d] px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500/40 hover:text-blue-500 cursor-pointer truncate max-w-full"
+                >
+                  {isEn ? item.en : item.ar}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Full Grouped Studio Navigation */}
+        {NAV_GROUPS.map((g) => (
+          <div key={g.titleEn}>
+            {!collapsed ? (
+              <div className="px-2.5 pb-1 text-[10.5px] font-bold text-slate-400 dark:text-slate-500">
+                {isEn ? g.titleEn : g.titleAr}
+              </div>
+            ) : (
+              <div className="mx-auto my-2 h-px w-6 bg-slate-200 dark:bg-slate-800/80" />
+            )}
+            <div className="space-y-0.5">
+              {g.items.map((item) => {
+                const Icon = item.icon;
+                const on = active === item.id;
+                const isFav = favorites.includes(item.id);
+                return (
+                  <div
+                    key={item.id}
+                    className={`group relative flex items-center rounded-lg transition-colors ${
+                      on
+                        ? 'text-slate-950 dark:text-white'
+                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/90 dark:hover:bg-[#121622] hover:text-slate-900 dark:hover:text-slate-100'
+                    }`}
+                  >
+                    {on && (
+                      <motion.span
+                        layoutId="titan-sidebar-active"
+                        transition={{ type: 'spring', stiffness: 480, damping: 38 }}
+                        className="absolute inset-0 rounded-lg border border-blue-500/35 bg-gradient-to-l from-blue-500/15 via-violet-500/10 to-transparent"
+                      />
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => onChange(item.id)}
+                      title={collapsed ? `${isEn ? item.en : item.ar} — ${isEn ? item.hintEn : item.hintAr}` : undefined}
                       aria-current={on ? 'page' : undefined}
-                      className={`group relative flex w-full items-center rounded-xl transition-colors cursor-pointer ${
-                        collapsed ? 'justify-center px-2 py-2.5' : 'gap-3 px-3 py-2 text-start'
-                      } ${
-                        on
-                          ? 'text-slate-950 dark:text-white'
-                          : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/90 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100'
+                      className={`relative z-10 flex flex-1 min-w-0 items-center cursor-pointer ${
+                        collapsed ? 'justify-center py-2 px-1' : 'gap-2.5 px-2.5 py-1.5 text-start'
                       }`}
                     >
-                      {on && (
-                        <motion.span
-                          layoutId="studio-sidebar-active"
-                          transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                          className="absolute inset-0 rounded-xl bg-sky-500/15 dark:bg-sky-500/15 border border-sky-500/35"
-                        />
-                      )}
                       <Icon
-                        className={`relative z-10 h-[18px] w-[18px] shrink-0 transition-transform duration-150 group-hover:scale-105 ${
+                        className={`h-[17px] w-[17px] shrink-0 transition-transform duration-150 group-hover:scale-105 ${
                           on
-                            ? 'text-sky-600 dark:text-sky-400'
+                            ? 'text-blue-500 dark:text-cyan-400'
                             : item.featured
-                              ? 'text-amber-500 dark:text-amber-400'
+                              ? 'text-violet-500 dark:text-violet-400'
                               : 'text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-200'
                         }`}
                       />
                       {!collapsed && (
-                        <span className="relative z-10 min-w-0 flex-1">
-                          <span className="block truncate text-[13px] font-bold leading-tight">
-                            {isEn ? item.en : item.ar}
-                          </span>
-                          <span className="block truncate text-[11px] text-slate-400 dark:text-slate-500">
-                            {isEn ? item.hintEn : item.hintAr}
-                          </span>
+                        <span className="truncate text-[12.5px] font-semibold leading-tight">
+                          {isEn ? item.en : item.ar}
                         </span>
                       )}
                     </button>
-                  );
-                })}
-              </div>
+                    {!collapsed && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onToggleFavorite(item.id);
+                        }}
+                        title={isFav ? (isEn ? 'Unpin from favorites' : 'إزالة من المفضلة') : isEn ? 'Add to favorites' : 'إضافة للمفضلة'}
+                        aria-label="Toggle favorite"
+                        className={`relative z-10 p-1.5 rounded-md transition-opacity cursor-pointer ${
+                          isFav
+                            ? 'text-amber-400 opacity-90 hover:opacity-100'
+                            : 'text-slate-400 opacity-0 group-hover:opacity-70 hover:!opacity-100 hover:text-amber-400'
+                        }`}
+                      >
+                        <Star className={`h-3 w-3 ${isFav ? 'fill-amber-400' : ''}`} />
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
             </div>
-          ))}
-        </nav>
-      </div>
+          </div>
+        ))}
+      </nav>
     </aside>
   );
 };
@@ -225,7 +334,7 @@ interface BottomProps {
 
 export const BottomNav: React.FC<BottomProps> = ({ active, onChange, isEn }) => {
   const [moreOpen, setMoreOpen] = useState(false);
-  const main = BOTTOM_IDS.map((id) => ALL_ITEMS.find((i) => i.id === id)!);
+  const main = BOTTOM_IDS.map((id) => ALL_NAV_ITEMS.find((i) => i.id === id)!);
   const inMore = !BOTTOM_IDS.includes(active);
 
   return (
@@ -243,11 +352,11 @@ export const BottomNav: React.FC<BottomProps> = ({ active, onChange, isEn }) => 
                 key={item.id}
                 type="button"
                 onClick={() => onChange(item.id)}
-                className={`relative flex min-h-[58px] flex-1 flex-col items-center justify-center gap-1 text-[11px] font-bold cursor-pointer transition-colors ${
-                  on ? 'text-sky-600 dark:text-sky-400' : 'text-slate-500 dark:text-slate-400'
+                className={`relative flex min-h-[54px] flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-bold cursor-pointer transition-colors ${
+                  on ? 'text-blue-500 dark:text-cyan-400' : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
-                {on && <span className="absolute top-0 h-0.5 w-8 rounded-full bg-sky-500" />}
+                {on && <span className="absolute top-0 h-0.5 w-8 rounded-full bg-gradient-to-r from-blue-500 to-cyan-400" />}
                 <Icon className="h-[18px] w-[18px]" />
                 <span className="truncate max-w-[74px]">{isEn ? item.en.split(' ')[0] : item.ar.split(' ')[0]}</span>
               </button>
@@ -256,13 +365,13 @@ export const BottomNav: React.FC<BottomProps> = ({ active, onChange, isEn }) => 
           <button
             type="button"
             onClick={() => setMoreOpen(true)}
-            className={`relative flex min-h-[58px] flex-1 flex-col items-center justify-center gap-1 text-[11px] font-bold cursor-pointer transition-colors ${
-              inMore ? 'text-sky-600 dark:text-sky-400' : 'text-slate-500 dark:text-slate-400'
+            className={`relative flex min-h-[54px] flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-bold cursor-pointer transition-colors ${
+              inMore ? 'text-blue-500 dark:text-cyan-400' : 'text-slate-500 dark:text-slate-400'
             }`}
           >
-            {inMore && <span className="absolute top-0 h-0.5 w-8 rounded-full bg-sky-500" />}
+            {inMore && <span className="absolute top-0 h-0.5 w-8 rounded-full bg-gradient-to-r from-blue-500 to-cyan-400" />}
             <MoreHorizontal className="h-[18px] w-[18px]" />
-            <span>{isEn ? 'More' : 'المزيد'}</span>
+            <span>{isEn ? 'All' : 'الكل'}</span>
           </button>
         </div>
       </nav>
@@ -276,7 +385,7 @@ export const BottomNav: React.FC<BottomProps> = ({ active, onChange, isEn }) => 
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               aria-label="close"
-              className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+              className="absolute inset-0 bg-black/75 backdrop-blur-sm"
               onClick={() => setMoreOpen(false)}
             />
             <motion.div
@@ -284,11 +393,11 @@ export const BottomNav: React.FC<BottomProps> = ({ active, onChange, isEn }) => 
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
               transition={{ type: 'spring', stiffness: 420, damping: 38 }}
-              className="absolute inset-x-0 bottom-0 max-h-[82vh] overflow-y-auto rounded-t-3xl border-t border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0B1221] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl"
+              className="absolute inset-x-0 bottom-0 max-h-[82vh] overflow-y-auto rounded-t-3xl border-t border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0b0d14] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl"
             >
               <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
-                  {isEn ? 'All Studio Tools' : 'كل أدوات الاستوديو'}
+                <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                  {isEn ? 'All TITAN Studios' : 'جميع استوديوهات SAAD NEXUS TITAN'}
                 </h2>
                 <button
                   type="button"
@@ -302,7 +411,7 @@ export const BottomNav: React.FC<BottomProps> = ({ active, onChange, isEn }) => 
               <div className="space-y-4">
                 {NAV_GROUPS.map((g) => (
                   <div key={g.titleEn}>
-                    <div className="pb-2 text-[11px] font-semibold text-slate-400 dark:text-slate-500">
+                    <div className="pb-2 text-[11px] font-bold text-slate-400">
                       {isEn ? g.titleEn : g.titleAr}
                     </div>
                     <div className="grid grid-cols-2 gap-2">
@@ -317,10 +426,10 @@ export const BottomNav: React.FC<BottomProps> = ({ active, onChange, isEn }) => 
                               onChange(item.id);
                               setMoreOpen(false);
                             }}
-                            className={`flex items-center gap-2.5 rounded-xl border px-3 py-3 text-start text-xs font-bold cursor-pointer transition-colors ${
+                            className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-start text-xs font-semibold cursor-pointer transition-colors ${
                               on
-                                ? 'border-sky-500/50 bg-sky-500/15 text-sky-700 dark:text-sky-300'
-                                : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/70 text-slate-700 dark:text-slate-200'
+                                ? 'border-blue-500/50 bg-blue-500/15 text-blue-600 dark:text-cyan-300'
+                                : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#10131d] text-slate-700 dark:text-slate-200'
                             }`}
                           >
                             <Icon className="h-4 w-4 shrink-0" />

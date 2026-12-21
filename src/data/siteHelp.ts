@@ -21,6 +21,13 @@ export type NavTabId =
   | 'assets'
   | 'flow'
   | 'projects'
+  | 'audiolab'
+  | 'scriptlab'
+  | 'characters'
+  | 'motionlab'
+  | 'designstudio'
+  | 'exportstudio'
+  | 'settings'
   | 'windows';
 
 export interface TabInfo {
@@ -154,6 +161,55 @@ export const TAB_INFO: TabInfo[] = [
     desc: 'يفحص البرنامج من الداخل (قاعدة البيانات، النسخ الاحتياطي، FFmpeg، الإنترنت، المزودون، الأمان) ويصلح المشاكل بزر واحد، ويرتّب المزودين بالسرعة الفعلية.',
     keywords: ['فحص', 'مشكلة', 'خطا', 'خطأ', 'ما يشتغل', 'تصليح', 'اصلاح', 'تشخيص', 'بطيء', 'نسخة احتياطية', 'تعليق', 'doctor', 'fix', 'bug', 'error', 'slow'],
     steps: ['افتح التبويب وانتظر الفحص.', 'اضغط أي زر إصلاح يظهر بالأصفر.', 'اضغط «اشرح لي بالعراقي» إذا تريد تحليل مفصل.'],
+  },
+  {
+    id: 'audiolab',
+    ar: 'استوديو الصوت',
+    en: 'Audio Lab',
+    desc: 'تحويل النص إلى كلام عربي عبر الخادم، تحويل الكلام لنص بالميكروفون، عرض الموجة الصوتية Waveform، ومكتبة التسجيلات المحفوظة.',
+    keywords: ['صوت', 'تسجيل', 'ميكروفون', 'موسيقى', 'waveform', 'tts', 'stt', 'audio', 'voice', 'speech'],
+  },
+  {
+    id: 'scriptlab',
+    ar: 'مختبر السيناريو',
+    en: 'Script Lab',
+    desc: 'كتابة سكريبت إعلاني، قصص، حوارات، وتقسيم المشاهد بالذكاء الاصطناعي مع الحفظ التلقائي والإرسال المباشر لاستوديو الصوت.',
+    keywords: ['سيناريو', 'سكريبت', 'قصة', 'حوار', 'مشاهد', 'نص', 'script', 'story', 'dialogue', 'storyboard'],
+  },
+  {
+    id: 'characters',
+    ar: 'استوديو الشخصيات',
+    en: 'Character Studio',
+    desc: 'إنشاء وإدارة شخصيات العلامة التجارية ومقدمي الإعلانات مع توليد صور مرجعية بالذكاء وحفظ التعبيرات والأصوات المفضلة.',
+    keywords: ['شخصية', 'شخصيات', 'مقدم', 'وجه', 'تعبير', 'character', 'avatar', 'presenter'],
+  },
+  {
+    id: 'motionlab',
+    ar: 'الموشن ديزاين',
+    en: 'Motion Design',
+    desc: 'تصميم نصوص متحركة، كشف شعار، وأشكال هندسية حركية على Canvas حقيقي مع معاينة فورية وتصدير فيديو WebM.',
+    keywords: ['موشن', 'حركة', 'تايبوغرافي', 'شعار متحرك', 'motion', 'kinetic', 'logo reveal', 'typography'],
+  },
+  {
+    id: 'designstudio',
+    ar: 'استوديو التصميم',
+    en: 'Design Studio',
+    desc: 'تصميم بوسترات، بنرات منتجات، وصور سوشيال ميديا بأبعاد 1:1 و9:16 و16:9 و4:5 مع تحميل PNG عالي الدقة.',
+    keywords: ['تصميم', 'بوستر', 'بنر', 'صورة مصغرة', 'thumbnail', 'poster', 'banner', 'design', 'layout'],
+  },
+  {
+    id: 'exportstudio',
+    ar: 'مركز التصدير',
+    en: 'Export Studio',
+    desc: 'تصدير PDF وWord وExcel وCSV وZIP كامل ونسخ محمولة، وتصفح وتحميل جميع الوسائط المصدّرة.',
+    keywords: ['تصدير', 'تنزيل', 'رندر', 'صيغ', 'export', 'render', 'pdf', 'excel', 'word', 'zip'],
+  },
+  {
+    id: 'settings',
+    ar: 'الإعدادات',
+    en: 'Settings',
+    desc: 'إعدادات المظهر والألوان، اللغة، وضع الأداء لأجهزة 8GB RAM، الذكاء الافتراضي، التخزين، واختصارات لوحة المفاتيح.',
+    keywords: ['اعدادات', 'إعدادات', 'مظهر', 'لغة', 'اداء', 'أداء', 'اختصارات', 'settings', 'preferences', 'theme'],
   },
   {
     id: 'windows',

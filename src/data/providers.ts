@@ -71,7 +71,6 @@ export const AI_PROVIDER_CATALOG: AiProviderCatalogItem[] = [
   // Open Inference & Free-Tier Cloud Bridges
   { id: 'openrouter-free', title: 'OpenRouter DeepSeek R1', sub: 'بوابة مجانية (يدعم مفتاح مجاني أو جسر)', group: 'cloud-free', free: true },
   { id: 'openrouter-llama33-free', title: 'OpenRouter Llama 3.3 70B', sub: 'نموذج ميتا المجاني عبر OpenRouter', group: 'cloud-free', free: true },
-  { id: 'openrouter-qwen-free', title: 'OpenRouter Qwen 3 Free', sub: 'أداء عربي ممتاز مجاناً', group: 'cloud-free', free: true },
   { id: 'groq-free', title: 'Groq LPU Ultra-Fast', sub: 'أسرع استنتاج سحابي مجاني (Llama 3.3)', group: 'cloud-free', free: true },
   { id: 'cerebras-free', title: 'Cerebras Cloud Free', sub: 'استنتاج فائق السرعة لـ Llama / Qwen', group: 'cloud-free', free: true },
   { id: 'together-free', title: 'Together AI Open Bridge', sub: 'بوابة نماذج مفتوحة سريعة ومجانية', group: 'cloud-free', free: true },
