@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   Bot,
+  BrainCircuit,
   Clapperboard,
   Clock,
   Cpu,
@@ -12,10 +13,12 @@ import {
   FolderKanban,
   FolderOpen,
   GitBranch,
+  Globe,
   HeartPulse,
   Home,
   Image as ImageIcon,
   Layers,
+  LayoutGrid,
   LayoutTemplate,
   Megaphone,
   Mic,
@@ -23,11 +26,13 @@ import {
   PenTool,
   ScanLine,
   Send,
+  Server,
   Settings,
   Star,
   Store,
   UserRound,
   Waves,
+  Wifi,
   X,
 } from 'lucide-react';
 import type { NavTabId } from '../data/siteHelp.ts';
@@ -55,6 +60,8 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { id: 'home', ar: 'الرئيسية', en: 'Home', hintAr: 'مركز القيادة والقوالب', hintEn: 'Welcome & templates', icon: Home },
       { id: 'assistant', ar: 'NEXUS AI', en: 'NEXUS AI', hintAr: 'دردشة · صوت · وكلاء', hintEn: 'Chat · Voice · Agents', icon: Bot, featured: true },
+      { id: 'agents', ar: 'مركز الوكلاء (9)', en: 'AI Agents (9)', hintAr: 'مخرج · إعلان · باحث · تقني', hintEn: '9 specialized AI agents', icon: BrainCircuit, featured: true },
+      { id: 'research', ar: 'مركز البحث الحي', en: 'Live Research', hintAr: 'Wikipedia · DDG · ArXiv', hintEn: 'Verified multi-source web', icon: Globe },
       { id: 'projects', ar: 'المشاريع', en: 'Projects', hintAr: 'حفظ دائم ونسخ احتياطية', hintEn: 'Projects & snapshots', icon: FolderKanban },
     ],
   },
@@ -95,7 +102,8 @@ export const NAV_GROUPS: NavGroup[] = [
     titleEn: 'Assets & Automation',
     items: [
       { id: 'assets', ar: 'مكتبة الوسائط', en: 'Media Assets', hintAr: 'صور · فيديو · صوت', hintEn: 'All saved media', icon: FolderOpen },
-      { id: 'exportstudio', ar: 'مركز التصدير', en: 'Export Studio', hintAr: 'PDF · Excel · ZIP · MP4', hintEn: 'Formats & downloads', icon: FileDown },
+      { id: 'templates', ar: 'سوق القوالب', en: 'Templates Hub', hintAr: 'قوالب إعلانات ومشاريع جاهزة', hintEn: 'Built-in & custom templates', icon: LayoutGrid },
+      { id: 'exportstudio', ar: 'مركز التصدير', en: 'Export Studio', hintAr: 'PDF · Excel · ZIP · FFmpeg', hintEn: 'Formats & FFmpeg transcoder', icon: FileDown },
       { id: 'flow', ar: 'الأتمتة', en: 'Automation', hintAr: 'بناء مسارات عمل حقيقية', hintEn: 'Pipeline builder', icon: GitBranch },
     ],
   },
@@ -103,7 +111,9 @@ export const NAV_GROUPS: NavGroup[] = [
     titleAr: 'النظام والاتصال',
     titleEn: 'System & AI',
     items: [
-      { id: 'ai', ar: 'اتصال الذكاء', en: 'AI Connect', hintAr: 'مزودون مجانيون · Ollama', hintEn: 'Providers & local AI', icon: Cpu },
+      { id: 'ai', ar: 'اتصال الذكاء', en: 'AI Connect', hintAr: 'مزودون مجانيون · مفاتيح', hintEn: 'Providers & API keys', icon: Cpu },
+      { id: 'localai', ar: 'الذكاء المحلي', en: 'Local AI', hintAr: 'Ollama · LM Studio · ComfyUI', hintEn: 'Live localhost engine scan', icon: Server },
+      { id: 'apibridge', ar: 'جسر الهاتف والـ API', en: 'API & Mobile Bridge', hintAr: 'LAN · PIN · صندوق الوارد', hintEn: 'LAN pairing & inbox', icon: Wifi },
       { id: 'doctor', ar: 'فحص النظام', en: 'Diagnostics', hintAr: 'فحص وإصلاح تلقائي', hintEn: 'Health & self-heal', icon: HeartPulse },
       { id: 'windows', ar: 'ملفات Windows', en: 'Windows Edition', hintAr: 'EXE · سكربتات · نسخ', hintEn: 'EXE builder & scripts', icon: Download },
       { id: 'settings', ar: 'الإعدادات', en: 'Settings', hintAr: 'المظهر · الأداء · اللغة', hintEn: 'Theme & performance', icon: Settings },

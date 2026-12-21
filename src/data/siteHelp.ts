@@ -27,6 +27,11 @@ export type NavTabId =
   | 'motionlab'
   | 'designstudio'
   | 'exportstudio'
+  | 'agents'
+  | 'research'
+  | 'templates'
+  | 'apibridge'
+  | 'localai'
   | 'settings'
   | 'windows';
 
@@ -210,6 +215,41 @@ export const TAB_INFO: TabInfo[] = [
     en: 'Settings',
     desc: 'إعدادات المظهر والألوان، اللغة، وضع الأداء لأجهزة 8GB RAM، الذكاء الافتراضي، التخزين، واختصارات لوحة المفاتيح.',
     keywords: ['اعدادات', 'إعدادات', 'مظهر', 'لغة', 'اداء', 'أداء', 'اختصارات', 'settings', 'preferences', 'theme'],
+  },
+  {
+    id: 'agents',
+    ar: 'مركز الوكلاء الأذكياء',
+    en: 'AI Agents Center',
+    desc: '9 مساعدين متخصصين (مخرج فيديو، خبير إعلانات، كاتب سيناريو، مونتير، باحث، فني، مصمم صور، منتج صوت، مهندس برومبت) لكل منهم سجل محادثة وأدوات.',
+    keywords: ['وكلاء', 'مساعدين', 'مخرج', 'خبير', 'برومبت', 'agents', 'director', 'prompt engineer'],
+  },
+  {
+    id: 'research',
+    ar: 'مركز البحث والمعلومات',
+    en: 'AI Research Center',
+    desc: 'بحث حي من مصادر حقيقية (Wikipedia، DuckDuckGo، ArXiv) مع روابط موثقة وتلخيص ذكي وتحويل النتائج لسيناريو أو إعلان.',
+    keywords: ['بحث', 'معلومات', 'مصادر', 'دراسة', 'ويكيبيديا', 'research', 'sources', 'knowledge'],
+  },
+  {
+    id: 'templates',
+    ar: 'مكتبة القوالب',
+    en: 'Template Marketplace',
+    desc: 'قوالب إعلانات وفيديو وبوسترات جاهزة ومخصصة لشركة جنة الحارث (مضخات الماء، الإيرانية، التركية، الغاطسة، منظومات الحريق) مع حفظ قوالبك الخاصة.',
+    keywords: ['قوالب', 'قالب', 'سوق', 'تصاميم جاهزة', 'templates', 'marketplace'],
+  },
+  {
+    id: 'apibridge',
+    ar: 'مركز API والهاتف',
+    en: 'Universal API Center',
+    desc: 'ربط الهاتف والحاسوب عبر الشبكة المحلية برمز اقتران آمن (PIN/Token)، صندوق إرسال سريع من الهاتف إلى Windows، وحالة جميع نقاط API.',
+    keywords: ['api', 'هاتف', 'جوال', 'ربط', 'شبكة', 'موبايل', 'mobile', 'bridge', 'lan', 'pairing'],
+  },
+  {
+    id: 'localai',
+    ar: 'مركز الذكاء المحلي',
+    en: 'Local AI Center',
+    desc: 'فحص حي لمحركات Ollama وLM Studio وComfyUI المحلية مع عرض النماذج المثبتة وتوصيات لأجهزة 8GB RAM.',
+    keywords: ['محلي', 'اوفلاين', 'ollama', 'comfyui', 'lmstudio', 'local', 'gpu', 'cpu'],
   },
   {
     id: 'windows',

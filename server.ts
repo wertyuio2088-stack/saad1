@@ -31,6 +31,7 @@ import { KEYED_PROVIDERS, KEYED_PROVIDER_MAP, isKeyedProvider } from './src/data
 import { buildSiteHelperPrompt, extractGoTarget } from './src/data/siteHelp.ts';
 import { setupAuth } from './serverAuth.ts';
 import { registerNexusRoutes } from './serverNexus.ts';
+import { registerOmegaRoutes } from './serverOmega.ts';
 import { registerProductAI } from './serverProductAI.ts';
 import { flushInsightsNow, getAnalytics, initInsights, sendTelegram } from './serverInsights.ts';
 import { DEFAULT_AUTOPILOT, normalizeAutopilot, registerAutopilot } from './serverAutopilot.ts';
@@ -1623,6 +1624,7 @@ async function startServer() {
   // ===== المصادقة + واجهة الزبون العامة (بعد قراءة JSON) =====
   setupAuth(app);
   registerNexusRoutes(app, { mediaDir: MEDIA_DIR, ffmpegAvailable: () => Boolean(findFfmpegBinary()) });
+  registerOmegaRoutes(app, { dataDir: DATA_DIR, mediaDir: MEDIA_DIR, findFfmpeg: () => findFfmpegBinary() || null });
   const notify = async (text: string): Promise<void> => {
     const n = readDb().notifications;
     if (n?.telegramBotToken && n?.telegramChatId) await sendTelegram(n.telegramBotToken, n.telegramChatId, text);

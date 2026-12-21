@@ -56,6 +56,13 @@ const DesignStudio = React.lazy(() => import('./components/studios/DesignStudio.
 const ExportStudio = React.lazy(() => import('./components/studios/ExportStudio.tsx').then((m) => ({ default: m.ExportStudio })));
 const TitanSettingsStudio = React.lazy(() => import('./components/studios/TitanSettingsStudio.tsx').then((m) => ({ default: m.TitanSettingsStudio })));
 
+// SAAD NEXUS OMEGA TITAN v30.0 studios
+const AgentsCenterStudio = React.lazy(() => import('./components/studios/AgentsCenterStudio.tsx').then((m) => ({ default: m.AgentsCenterStudio })));
+const ResearchCenterStudio = React.lazy(() => import('./components/studios/ResearchCenterStudio.tsx').then((m) => ({ default: m.ResearchCenterStudio })));
+const TemplateMarketplaceStudio = React.lazy(() => import('./components/studios/TemplateMarketplaceStudio.tsx').then((m) => ({ default: m.TemplateMarketplaceStudio })));
+const UniversalApiCenterStudio = React.lazy(() => import('./components/studios/UniversalApiCenterStudio.tsx').then((m) => ({ default: m.UniversalApiCenterStudio })));
+const LocalAiCenterStudio = React.lazy(() => import('./components/studios/LocalAiCenterStudio.tsx').then((m) => ({ default: m.LocalAiCenterStudio })));
+
 const SESSION_KEY = 'nexus_titan_session_v1';
 const DEFAULT_FAVS: NavTabId[] = ['studiovideo', 'video', 'assistant', 'quotes', 'designstudio'];
 const DEFAULT_TABS: WorkspaceTab[] = [{ id: 'home', pinned: true }, { id: 'studiovideo' }, { id: 'assistant' }];
@@ -531,6 +538,76 @@ const StudioShell: React.FC = () => {
                         <DesignStudio products={products} selectedProduct={selectedProduct} isEn={isEn} />
                       )}
                       {activeTab === 'exportstudio' && <ExportStudio products={products} isEn={isEn} />}
+
+                      {activeTab === 'agents' && (
+                        <AgentsCenterStudio
+                          aiProvider={aiProvider}
+                          ollamaUrl={ollamaUrl}
+                          ollamaModel={ollamaModel}
+                          lmStudioUrl={lmStudioUrl}
+                          pollinationsModel={pollinationsModel}
+                          onNavigate={(id) => navigateTo(id)}
+                          isEn={isEn}
+                        />
+                      )}
+
+                      {activeTab === 'research' && (
+                        <ResearchCenterStudio
+                          aiProvider={aiProvider}
+                          ollamaUrl={ollamaUrl}
+                          ollamaModel={ollamaModel}
+                          lmStudioUrl={lmStudioUrl}
+                          pollinationsModel={pollinationsModel}
+                          onSendToScript={(text) => {
+                            try {
+                              localStorage.setItem('nexus_pending_tts', text);
+                              localStorage.setItem('jhc_pending_prompt', text);
+                            } catch {
+                              // ignore
+                            }
+                            navigateTo('scriptlab');
+                          }}
+                          isEn={isEn}
+                        />
+                      )}
+
+                      {activeTab === 'templates' && (
+                        <TemplateMarketplaceStudio
+                          onUseTemplate={(tab, prompt) => {
+                            try {
+                              localStorage.setItem('jhc_pending_prompt', prompt);
+                              localStorage.setItem('nexus_pending_tts', prompt);
+                            } catch {
+                              // ignore
+                            }
+                            navigateTo(tab);
+                          }}
+                          isEn={isEn}
+                        />
+                      )}
+
+                      {activeTab === 'apibridge' && (
+                        <UniversalApiCenterStudio
+                          isEn={isEn}
+                          onUseIdea={(text) => {
+                            try {
+                              localStorage.setItem('jhc_pending_prompt', text);
+                              localStorage.setItem('nexus_pending_tts', text);
+                            } catch {
+                              // ignore
+                            }
+                            navigateTo('scriptlab');
+                          }}
+                        />
+                      )}
+
+                      {activeTab === 'localai' && (
+                        <LocalAiCenterStudio
+                          isEn={isEn}
+                          onNavigate={(id) => navigateTo(id)}
+                        />
+                      )}
+
                       {activeTab === 'settings' && (
                         <TitanSettingsStudio
                           isDark={isDark}
