@@ -117,7 +117,7 @@
 /* Harmonize inner tabs' dark slate surfaces with deep studio obsidian */
 .dark .studio-shell section.bg-slate-900,
 .dark .studio-shell .dark\:bg-slate-900 {
-  background-color: rgba(13, 20, 36, 0.88);
+  background-color: rgba(11, 18, 33, 0.88);
   border-color: rgba(148, 163, 184, 0.13);
 }
 .dark .studio-shell .dark\:border-slate-800 {
@@ -125,7 +125,21 @@
 }
 .dark .studio-shell .dark\:bg-slate-800,
 .dark .studio-shell .dark\:bg-slate-800\/60 {
-  background-color: rgba(19, 29, 50, 0.78);
+  background-color: rgba(17, 27, 48, 0.78);
+}
+.dark .studio-shell .dark\:bg-slate-950\/50,
+.dark .studio-shell .dark\:bg-slate-950\/60 {
+  background-color: rgba(7, 11, 20, 0.75);
+}
+.dark .studio-shell .bg-blue-700 {
+  background-color: #0284c7;
+}
+.dark .studio-shell .bg-blue-700:hover,
+.dark .studio-shell .hover\:bg-blue-800:hover {
+  background-color: #0ea5e9;
+}
+.dark .studio-shell .bg-blue-800 {
+  background-color: #0369a1;
 }
 .dark .studio-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
 .dark .studio-shell select,

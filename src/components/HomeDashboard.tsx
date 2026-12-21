@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowLeft,
@@ -57,6 +57,7 @@ export const HomeDashboard: React.FC<Props> = ({
   isEn,
 }) => {
   const ArrowIcon = isEn ? ArrowRight : ArrowLeft;
+  const [commandText, setCommandText] = useState('');
   const keylessCount = useMemo(
     () =>
       AI_PROVIDER_CATALOG.filter((p) => p.group === 'cloud-free').length +
@@ -156,7 +157,7 @@ export const HomeDashboard: React.FC<Props> = ({
                 : 'اختر منتجاً أو اكتب فكرتك، ومحركات الذكاء المجانية بدون مفتاح تبني السيناريو والتعليق الصوتي والمونتاج وعرض السعر مباشرة.'}
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 type="button"
                 onClick={() => onNavigate('studiovideo')}
@@ -184,6 +185,50 @@ export const HomeDashboard: React.FC<Props> = ({
                 <Bot className="h-4 w-4" />
                 <span>{isEn ? 'AI Chat' : 'الدردشة الذكية'}</span>
               </button>
+            </div>
+
+            {/* AI Command Center Quick Bar */}
+            <div className="pt-2">
+              <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/15 bg-[#070B14]/70 p-2 backdrop-blur-xl">
+                <input
+                  type="text"
+                  value={commandText}
+                  onChange={(e) => setCommandText(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && commandText.trim()) {
+                      try {
+                        localStorage.setItem('jhc_pending_prompt', commandText.trim());
+                      } catch {
+                        // ignore
+                      }
+                      onNavigate('assistant');
+                    }
+                  }}
+                  placeholder={
+                    isEn
+                      ? 'Command Center: write an ad idea, video hook, or quote request...'
+                      : 'مركز الأوامر الذكي: اكتب فكرة إعلان، سيناريو فيديو، أو سؤال عن مضخة...'
+                  }
+                  className="min-w-[220px] flex-1 bg-transparent px-3 py-2 text-xs text-white placeholder:text-slate-400 outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (commandText.trim()) {
+                      try {
+                        localStorage.setItem('jhc_pending_prompt', commandText.trim());
+                      } catch {
+                        // ignore
+                      }
+                    }
+                    onNavigate('assistant');
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-3.5 py-2 text-xs font-extrabold text-slate-950 hover:bg-sky-400 transition-colors cursor-pointer shrink-0"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>{isEn ? 'Run in AI Chat' : 'نفّذ بالدردشة'}</span>
+                </button>
+              </div>
             </div>
           </motion.div>
         </div>
